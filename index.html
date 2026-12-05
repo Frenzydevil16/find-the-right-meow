@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Find the Right Meow – Meowdoku Katzen-Rätselspiel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- Confetti Canvas Overlay -->
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Toast Notification -->
+  <div id="toast-notification" class="toast-notification" role="status" aria-live="polite"></div>
+
+  <!-- ======================================================================
+       SCREEN 1: REDESIGNED COHESIVE KAWAII START SCREEN
+       Matches the Meowdoku boards directly: 3 Difficulties + Big Play + Cats!
+       ====================================================================== -->
+  <section id="screen-menu" class="screen active">
+    <div id="menu-env-backdrop" class="screen-env-layer"></div>
+
+    <div class="menu-container">
+      <!-- Top Bar: Progress & Fish Currency -->
+      <header class="menu-top-bar">
+        <div class="menu-stats-strip" id="menu-stats-strip"></div>
+        <div class="fish-pill" title="Deine Fische">
+          <span class="fish-badge-icon"></span>
+          <span class="fish-count-value">30</span>
+        </div>
+      </header>
+
+      <!-- Wooden Title Banner with Peeking Cat -->
+      <div class="menu-hero">
+        <img src="assets/title-banner.png" alt="Find the Right Meow" class="title-banner-img" />
+      </div>
+
+      <!-- Animated Cat Cast Strip (Shows multiple cute cats + active cat!) -->
+      <div class="menu-cat-cast" id="menu-cat-cast" title="Tippe eine Katze an!"></div>
+
+      <!-- Direct 3-Difficulty Selector right on the Start Screen -->
+      <div class="menu-difficulty-selector" id="menu-difficulty-selector" role="radiogroup" aria-label="Schwierigkeitsgrad"></div>
+
+      <!-- Prominent Big Wooden/Golden PLAY Button -->
+      <button type="button" id="btn-menu-play" class="btn-kawaii btn-wood-play">
+        <span class="btn-ico">🐾</span>
+        <span class="btn-label" id="btn-menu-play-label">PLAY · LEICHT (6×6)</span>
+        <span class="btn-ico">🐾</span>
+      </button>
+
+      <!-- Secondary Feature Dock (MY CAT, COLLECTION, SHOP, SETTINGS) -->
+      <nav class="menu-secondary-nav" aria-label="Weitere Bereiche">
+        <button type="button" id="btn-menu-mycat" class="btn-kawaii btn-pastel-pink">
+          <span>🏠</span><span>MY CAT</span>
+        </button>
+        <button type="button" id="btn-menu-collection" class="btn-kawaii btn-pastel-lavender">
+          <span>📖</span><span>KATZEN</span>
+        </button>
+        <button type="button" id="btn-menu-shop" class="btn-kawaii btn-pastel-sky">
+          <span>🛍️</span><span>SHOP</span>
+        </button>
+        <button type="button" id="btn-menu-settings" class="btn-kawaii btn-pastel-cream">
+          <span>⚙️</span><span>SETTINGS</span>
+        </button>
+      </nav>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       SCREEN 2: MAIN MEOWDOKU PUZZLE GAME (6x6 · 11x11 · 16x16)
+       5 Illustrated Switchable Environments + Colored-Region Logic Board
+       ====================================================================== -->
+  <section id="screen-game" class="screen">
+    <!-- Full-viewport illustrated environment backdrop (never blocks clicks!) -->
+    <div id="game-env-backdrop" class="screen-env-layer"></div>
+
+    <div class="game-shell">
+      <!-- Top HUD -->
+      <header class="game-hud">
+        <button type="button" class="btn-back btn-compact" data-back-menu>← Menü</button>
+
+        <div class="hud-center-group">
+          <span id="hud-level-badge" class="hud-level-badge">LEICHT · Level 1</span>
+          <div id="hud-lives" class="hud-lives" aria-label="Verbleibende Versuche"></div>
+        </div>
+
+        <div class="hud-right-group">
+          <div class="fish-pill pill-compact">
+            <span class="fish-badge-icon"></span>
+            <span class="fish-count-value">30</span>
+          </div>
+          <button type="button" id="btn-puzzle-help" class="btn-icon-round" title="Meowdoku Regeln">?</button>
+        </div>
+      </header>
+
+      <!-- Target Cat & Progress Bar Card -->
+      <div class="target-task-bar">
+        <button type="button" id="btn-pulse-target" class="target-cat-chip" title="Anklicken, um die Ziel-Farbe hervorzuheben!">
+          <div id="hud-target-cat" class="target-cat-mini"></div>
+          <div class="target-cat-text">
+            <small>Aktuelles Suchziel:</small>
+            <strong id="hud-target-name">Mochi (Orange Tabby)</strong>
+            <span id="hud-target-color" class="target-color-pill">Farbe: Rosa</span>
+          </div>
+        </button>
+
+        <div class="hud-progress-box">
+          <div class="hud-metrics-inline">
+            <span class="hud-metric-mini">🐱 <strong id="hud-cat-progress">1 / 6 Katzen</strong></span>
+            <span class="hud-metric-mini">⭐ <strong id="hud-score">0</strong></span>
+            <span class="hud-metric-mini">⏱ <strong id="hud-timer">0:00</strong></span>
+          </div>
+          <div class="hud-progress-track">
+            <div id="hud-progress-fill" class="hud-progress-fill" style="width:16%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Status / Feedback Banner -->
+      <div id="puzzle-radar-status" class="puzzle-radar-status">
+        🐾 Finde alle Katzen! 1 pro Farbe, Reihe & Spalte – keine Berührung!
+      </div>
+
+      <!-- COZY WOODEN KAWAII BOARD FRAME WITH EXACT SQUARE COLORED-REGION GRID -->
+      <div class="puzzle-stage">
+        <div id="puzzle-board-frame" class="meowdoku-wood-frame">
+          <!-- Peeking cats & wooden size plaque on top of the board -->
+          <div class="board-frame-top">
+            <div id="board-peek-left" class="board-peek-cat"></div>
+            <div class="board-size-plaque">
+              <span>🐾</span>
+              <span id="board-size-plaque">6 × 6</span>
+              <span>🐾</span>
+            </div>
+            <div id="board-peek-right" class="board-peek-cat"></div>
+          </div>
+
+          <!-- Mathematically Exact Square N×N Colored-Region Grid -->
+          <div class="meowdoku-grid-well">
+            <div id="puzzle-grid" class="meowdoku-grid" role="grid" aria-label="Find the Right Meow Spielfeld"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Board Action Controls (Mode Toggle, Auto-X, Hint, Restart) -->
+      <div class="puzzle-toolbar">
+        <button type="button" id="btn-input-mode" class="btn-tool-chip">🎮 1× = X · 2× = Katze</button>
+        <button type="button" id="btn-auto-x" class="btn-tool-chip active-pill">✖️ Auto-X: AN</button>
+        <button type="button" id="btn-puzzle-hint" class="btn-tool-pill">✨ Hinweis</button>
+        <button type="button" id="btn-puzzle-restart" class="btn-icon-round" title="Neue Runde">↻</button>
+      </div>
+
+      <!-- 5 Switchable Illustrated Environments Strip -->
+      <div id="env-switcher-bar" class="env-switcher-bar" aria-label="Spielumgebung wechseln"></div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       SCREEN 3: MY CAT — VIRTUAL PET ROOM (Pou-Style Interactive Room)
+       ====================================================================== -->
+  <section id="screen-room" class="screen">
+    <div class="room-shell">
+      <header class="subscreen-header">
+        <button type="button" class="btn-back" data-back-menu>← Menü</button>
+        <h2 id="room-cat-name">Mochi · Orange Tabby</h2>
+        <div class="fish-pill">
+          <span class="fish-badge-icon"></span>
+          <span class="fish-count-value">30</span>
+        </div>
+      </header>
+
+      <div class="needs-dashboard">
+        <div class="need-bar-card">
+          <div class="need-label"><span>🍗 Hunger</span><strong id="need-hunger-val">82%</strong></div>
+          <div class="need-track"><div id="need-hunger-fill" class="need-fill fill-hunger" style="width:82%"></div></div>
+        </div>
+        <div class="need-bar-card">
+          <div class="need-label"><span>⚡ Energie</span><strong id="need-energy-val">86%</strong></div>
+          <div class="need-track"><div id="need-energy-fill" class="need-fill fill-energy" style="width:86%"></div></div>
+        </div>
+        <div class="need-bar-card">
+          <div class="need-label"><span>💖 Glück</span><strong id="need-happiness-val">85%</strong></div>
+          <div class="need-track"><div id="need-happiness-fill" class="need-fill fill-happiness" style="width:85%"></div></div>
+        </div>
+        <div class="need-bar-card">
+          <div class="need-label"><span>✨ Sauberkeit</span><strong id="need-cleanliness-val">90%</strong></div>
+          <div class="need-track"><div id="need-cleanliness-fill" class="need-fill fill-clean" style="width:90%"></div></div>
+        </div>
+      </div>
+
+      <div class="room-stage-wrap">
+        <div id="room-scene" class="room-scene wall_pastel"></div>
+      </div>
+
+      <div id="room-food-tray" class="room-food-tray">
+        <div class="food-tray-header">
+          <span>🍽️ Wähle Futter für deine Katze:</span>
+          <button type="button" id="btn-room-shop-food" class="btn-mini-link">+ Futter kaufen</button>
+        </div>
+        <div id="room-food-list" class="room-food-list"></div>
+      </div>
+
+      <div class="room-care-dock">
+        <button type="button" id="btn-care-feed" class="care-btn care-feed"><span>🍽️</span><small>Füttern</small></button>
+        <button type="button" id="btn-care-play" class="care-btn care-play"><span>🧶</span><small>Spielen</small></button>
+        <button type="button" id="btn-care-sleep" class="care-btn care-sleep"><span>😴</span><small>Schlafen</small></button>
+        <button type="button" id="btn-care-pet" class="care-btn care-pet"><span>💖</span><small>Streicheln</small></button>
+        <button type="button" id="btn-care-groom" class="care-btn care-groom"><span>🫧</span><small>Pflegen</small></button>
+      </div>
+
+      <div class="room-quick-links">
+        <button type="button" id="btn-room-wardrobe" class="btn-mini-pill">🎀 Accessoires anziehen</button>
+        <button type="button" id="btn-room-decor" class="btn-mini-pill">🏠 Zimmer dekorieren</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       SCREEN 4: CAT COLLECTION
+       ====================================================================== -->
+  <section id="screen-collection" class="screen">
+    <div class="subscreen-shell">
+      <header class="subscreen-header">
+        <button type="button" class="btn-back" data-back-menu>← Menü</button>
+        <h2>Katzensammlung</h2>
+        <div class="fish-pill">
+          <span class="fish-badge-icon"></span>
+          <span class="fish-count-value">30</span>
+        </div>
+      </header>
+      <div id="collection-summary" class="collection-summary">1 / 12 Katzen freigeschaltet</div>
+      <div id="collection-grid" class="shop-grid"></div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       SCREEN 5: SHOP (Cats · Food · Accessories · Room Decor)
+       ====================================================================== -->
+  <section id="screen-shop" class="screen">
+    <div class="subscreen-shell">
+      <header class="subscreen-header">
+        <button type="button" class="btn-back" data-back-menu>← Menü</button>
+        <h2>Katzen-Shop</h2>
+        <div class="fish-pill">
+          <span class="fish-badge-icon"></span>
+          <span class="fish-count-value">30</span>
+        </div>
+      </header>
+      <div class="shop-tabs" role="tablist">
+        <button type="button" class="shop-tab-btn active" data-tab="cats">🐱 Katzen</button>
+        <button type="button" class="shop-tab-btn" data-tab="food">🐟 Futter</button>
+        <button type="button" class="shop-tab-btn" data-tab="accessories">🎀 Accessoires</button>
+        <button type="button" class="shop-tab-btn" data-tab="decor">🏠 Raum-Deko</button>
+      </div>
+      <div id="shop-grid" class="shop-grid"></div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       MODALS: VICTORY · DEFEAT · CAT UNLOCK · SETTINGS · MEOWDOKU RULES
+       ====================================================================== -->
+  <div id="modal-victory" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card modal-victory-card">
+      <div class="victory-ribbon">🎉 GEWONNEN! 🎉</div>
+      <h2 id="victory-title">Level 1 gelöst!</h2>
+      <p id="victory-cat-name" class="victory-sub">Alle Katzen gefunden!</p>
+      <div id="victory-cat-stage" class="modal-cat-stage"></div>
+      <div id="victory-stats" class="victory-stats"></div>
+      <div id="victory-fish-breakdown" class="reward-breakdown"></div>
+      <div class="modal-btn-row">
+        <button type="button" id="btn-victory-next" class="btn-kawaii btn-wood-play">NÄCHSTES LEVEL 🐾</button>
+        <button type="button" id="btn-victory-menu" class="btn-kawaii btn-pastel-cream">ZURÜCK ZUM MENÜ</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-defeat" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h2>😿 Oh nein!</h2>
+      <p id="defeat-msg" class="modal-desc">Alle Versuche aufgebraucht!</p>
+      <div id="defeat-cat-stage" class="modal-cat-stage"></div>
+      <div class="modal-btn-row">
+        <button type="button" id="btn-defeat-retry" class="btn-kawaii btn-pastel-pink">Nochmal versuchen</button>
+        <button type="button" id="btn-defeat-menu" class="btn-kawaii btn-pastel-cream">Zum Menü</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-unlock" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card modal-unlock-card">
+      <span id="unlock-rarity" class="rarity-badge">Rare</span>
+      <h2>✨ Neue Katze freigeschaltet!</h2>
+      <div id="unlock-cat-stage" class="modal-cat-stage unlock-bounce"></div>
+      <h3 id="unlock-cat-name">Shadow – Black Cat</h3>
+      <p id="unlock-cat-quote" class="modal-desc"></p>
+      <button type="button" id="btn-unlock-ok" class="btn-kawaii btn-wood-play">Juhu! Weiter 🐾</button>
+    </div>
+  </div>
+
+  <div id="modal-settings" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h2>⚙️ Einstellungen</h2>
+      <div class="settings-list">
+        <label class="setting-row">
+          <span>🔊 Soundeffekte</span>
+          <input type="checkbox" id="set-sfx-toggle" checked />
+        </label>
+        <label class="setting-row">
+          <span>Effekt-Lautstärke</span>
+          <input type="range" id="set-sfx-vol" min="0" max="1" step="0.05" value="0.75" />
+        </label>
+        <label class="setting-row">
+          <span>🎵 Hintergrundmusik</span>
+          <input type="checkbox" id="set-music-toggle" checked />
+        </label>
+        <label class="setting-row">
+          <span>Musik-Lautstärke</span>
+          <input type="range" id="set-music-vol" min="0" max="1" step="0.05" value="0.35" />
+        </label>
+        <label class="setting-row">
+          <span>📳 Vibration (Mobil)</span>
+          <input type="checkbox" id="set-haptics-toggle" checked />
+        </label>
+      </div>
+      <div class="settings-extra-actions">
+        <button type="button" id="btn-test-meow" class="btn-mini-pill">🐱 Test-Miau</button>
+        <button type="button" id="btn-reset-save" class="btn-mini-pill btn-danger-soft">Spielstand zurücksetzen</button>
+      </div>
+      <button type="button" id="btn-settings-close" class="btn-kawaii btn-pastel-pink">Fertig</button>
+    </div>
+  </div>
+
+  <div id="modal-help" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h2>🐾 Meowdoku-Regeln</h2>
+      <ul class="help-list">
+        <li><strong>1. Eine Katze pro Farbe:</strong> In jedem farbigen Gebiet versteckt sich genau <strong>eine Katze</strong>.</li>
+        <li><strong>2. Eine Katze pro Reihe & Spalte:</strong> In jeder horizontalen Reihe und vertikalen Spalte darf genau <strong>eine Katze</strong> sitzen.</li>
+        <li><strong>3. Keine Berührung:</strong> Zwei Katzen dürfen sich <strong>niemals berühren</strong> – auch nicht diagonal!</li>
+        <li><strong>Steuerung:</strong> <strong>1× Tippen</strong> setzt ein <strong>X</strong> (Ausschlussfeld, kostenlos) · <strong>2× Tippen / Doppelklick</strong> deckt eine Katze auf! (Oder schalte unten auf <em>Direkt-Klick</em> um.)</li>
+        <li><strong>Tipp:</strong> Beginne mit der kleinsten Farbregion – jedes Rätsel hat eine <strong>100 % eindeutige Lösung</strong> ohne Raten!</li>
+      </ul>
+      <button type="button" id="btn-help-close" class="btn-kawaii btn-wood-play">Los geht's! 🐾</button>
+    </div>
+  </div>
+
+  <!-- Modular Game Scripts -->
+  <script src="js/data.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/sprites.js"></script>
+  <script src="js/environments.js"></script>
+  <script src="js/puzzle.js"></script>
+  <script src="js/room.js"></script>
+  <script src="js/shop.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
