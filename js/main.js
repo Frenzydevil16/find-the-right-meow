@@ -46,6 +46,14 @@ window.GameMain = (function () {
       window.GamePuzzle.startLevel(selectedDiffId);
     });
 
+    // Daily Challenge button launches today's seeded Meow-Doku puzzle!
+    document.getElementById('btn-menu-daily').addEventListener('click', () => {
+      window.GameAudio.unlockAudio();
+      window.GameAudio.playClick();
+      showScreen('game');
+      window.GamePuzzle.startDailyChallenge();
+    });
+
     // Game Modes / Minigame Menu button
     document.getElementById('btn-menu-modes').addEventListener('click', () => {
       window.GameAudio.unlockAudio();
@@ -158,7 +166,8 @@ window.GameMain = (function () {
     document.getElementById('btn-puzzle-restart').addEventListener('click', () => {
       window.GameAudio.playClick();
       const cur = window.GamePuzzle.getCurrent();
-      if (cur) window.GamePuzzle.startLevel(cur.diffId, cur.envId);
+      if (cur && cur.isDaily) window.GamePuzzle.startDailyChallenge();
+      else if (cur) window.GamePuzzle.startLevel(cur.diffId, cur.envId);
     });
     document.getElementById('btn-input-mode').addEventListener('click', () => {
       const btn = document.getElementById('btn-input-mode');
@@ -349,7 +358,7 @@ window.GameMain = (function () {
     const mdEl = document.getElementById('mode-stat-meowdoku');
     const wsEl = document.getElementById('mode-stat-watersort');
     if (mdEl) {
-      mdEl.textContent = `Gelöste Level: ${state.stats.puzzlesSolved || 0} · Leicht Lv.${state.levels.easy || 1}`;
+      mdEl.textContent = `Gelöste Level: ${state.stats.totalWins || 0} · Easy Lv.${state.levels.easy || 1}`;
     }
     if (wsEl) {
       const ws = state.waterSort || { completed: 0, levels: { easy: 1 } };
@@ -371,53 +380,66 @@ window.GameMain = (function () {
     if (name === 'menu') {
       renderMenuCatCast();
       renderMenuDifficultySelector();
+      renderDailyChallengeCard();
       renderMenuProgress();
     }
   }
 
+  function renderDailyChallengeCard() {
+    const state = window.GameStorage.get();
+    const doneToday = window.GamePuzzle && window.GamePuzzle.isDailyCompletedToday();
+    const subEl = document.getElementById('home-daily-sub');
+    const chipEl = document.getElementById('home-daily-chip');
+    const btnEl = document.getElementById('btn-menu-daily');
+    const streak = (state.dailyChallenge && state.dailyChallenge.streak) || 0;
+
+    if (btnEl) btnEl.classList.toggle('is-completed', doneToday);
+    if (doneToday) {
+      if (subEl) subEl.textContent = `Heute gemeistert · Serie: ${streak} Tag${streak === 1 ? '' : 'e'}`;
+      if (chipEl) chipEl.textContent = '✓ FERTIG';
+    } else {
+      if (subEl) subEl.textContent = streak > 0
+        ? `8×8 Rätsel · Serie: ${streak} · +40 Fische`
+        : '8×8 Tages-Rätsel · +40 Fische';
+      if (chipEl) chipEl.textContent = 'NEU';
+    }
+  }
+
   function renderMenuBackdrop() {
-    const el = document.getElementById('menu-env-backdrop');
-    if (el) el.innerHTML = window.GameEnvironments.renderBackdrop('title');
+    // New home screen renders its own animated pastel sky & meadow directly in CSS/SVG
   }
 
   function renderMenuCatCast() {
     const el = document.getElementById('menu-cat-cast');
     if (!el) return;
     const state = window.GameStorage.get();
-    // Show 5 diverse cute cats with the player's active cat proudly in the center wearing accessories!
-    const castIds = ['shadow', 'snowball', state.activeCat, 'patches', 'sakura']
-      .filter((v, i, arr) => arr.indexOf(v) === i);
-    while (castIds.length < 5) {
-      const next = window.GAME_DATA.cats.find(c => !castIds.includes(c.id));
-      if (!next) break;
-      castIds.push(next.id);
-    }
-    // Keep active cat centered at index 2
-    const activeIdx = castIds.indexOf(state.activeCat);
-    if (activeIdx !== 2 && activeIdx >= 0) {
-      [castIds[2], castIds[activeIdx]] = [castIds[activeIdx], castIds[2]];
-    }
+    // 3 charming animated cats on the sunlit meadow: Left friend · Center Hero Cat · Right friend
+    const heroId = state.activeCat || 'shadow';
+    const friends = ['mochi', 'sakura', 'snowball', 'patches', 'shadow'].filter(id => id !== heroId);
+    const castIds = [friends[0], heroId, friends[1]];
 
     el.innerHTML = castIds.map((id, idx) => {
-      const isCenter = idx === 2;
-      const cat = window.GAME_DATA.cats.find(c => c.id === id);
+      const isCenter = idx === 1;
+      const cat = window.GAME_DATA.cats.find(c => c.id === id) || window.GAME_DATA.cats[0];
       return `
-        <button type="button" class="cast-cat-btn ${isCenter ? 'is-active-cat' : ''}" data-cast-cat="${id}" title="${cat.name} (${cat.breed})">
-          <div class="cast-cat-art">
+        <button type="button" class="home-cat-actor ${isCenter ? 'is-hero-cat' : 'is-side-cat'}" data-cast-cat="${id}" title="${cat.name} (${cat.breed})">
+          <span class="home-cat-heart" aria-hidden="true">♥</span>
+          <div class="home-cat-art">
             ${window.GameSprites.renderCatSVG(id, {
               mood: isCenter ? 'happy' : 'idle',
               accessories: isCenter ? state.equippedAccessories : {}
             })}
           </div>
-          ${isCenter ? `<span class="cast-cat-badge">${cat.name}</span>` : ''}
+          ${isCenter ? `<span class="home-cat-nametag">${cat.name}</span>` : ''}
         </button>
       `;
     }).join('');
 
-    el.querySelectorAll('.cast-cat-btn').forEach((btn, i) => {
+    el.querySelectorAll('.home-cat-actor').forEach((btn, i) => {
       btn.addEventListener('click', () => {
         window.GameAudio.unlockAudio();
-        window.GameAudio.playMeow(0.92 + i * 0.08);
+        window.GameAudio.playMeow(0.94 + i * 0.09);
+        window.GameAudio.haptic('click');
         btn.classList.remove('cat-jump-once');
         void btn.offsetWidth;
         btn.classList.add('cat-jump-once');
@@ -430,30 +452,21 @@ window.GameMain = (function () {
     if (!el) return;
     const state = window.GameStorage.get();
     const diffs = [
-      window.GAME_DATA.difficulties.easy,
-      window.GAME_DATA.difficulties.medium,
-      window.GAME_DATA.difficulties.hard
+      { obj: window.GAME_DATA.difficulties.easy,   en: 'Easy' },
+      { obj: window.GAME_DATA.difficulties.medium, en: 'Medium' },
+      { obj: window.GAME_DATA.difficulties.hard,   en: 'Hard' }
     ];
 
-    el.innerHTML = diffs.map(d => {
+    el.innerHTML = diffs.map(({ obj: d, en }) => {
       const active = selectedDiffId === d.id;
-      const lvl = state.levels[d.id] || 1;
-      const best = state.stats.bestTime[d.id];
-      const bestStr = best !== null ? ` · ${window.GamePuzzle.formatTime(best)}` : '';
       return `
         <button type="button"
-                class="menu-diff-pill diff-ribbon-${d.id} ${active ? 'selected' : ''}"
+                class="home-diff-pill diff-seg-${d.id} ${active ? 'selected' : ''}"
                 data-select-diff="${d.id}"
                 role="radio"
                 aria-checked="${active}">
-          <span class="diff-pill-paw">${window.GameSprites.icon('paw', 'ribbon-paw-ico')}</span>
-          <span class="diff-pill-text">
-            <strong>${d.name} <small>${d.gridSize} × ${d.gridSize}</small></strong>
-            <span class="diff-pill-sub">Level ${lvl} · +${d.baseReward} ${window.GameSprites.renderFishIconSVG('inline-fish-ico')}${bestStr}</span>
-          </span>
-          <span class="diff-pill-cat">
-            ${window.GameSprites.renderCatSVG(d.iconCat, { mood: active ? 'happy' : 'idle', inTile: true })}
-          </span>
+          <span class="diff-seg-name">${en}</span>
+          <span class="diff-seg-grid">${d.gridSize}×${d.gridSize}</span>
         </button>
       `;
     }).join('');
@@ -469,8 +482,12 @@ window.GameMain = (function () {
 
     const curDiff = window.GAME_DATA.difficulties[selectedDiffId];
     const playLabel = document.getElementById('btn-menu-play-label');
-    if (playLabel && curDiff) {
-      playLabel.textContent = `PLAY · ${curDiff.name} (${curDiff.gridSize}×${curDiff.gridSize})`;
+    const playSub = document.getElementById('btn-menu-play-sub');
+    const enNames = { easy: 'Easy', medium: 'Medium', hard: 'Hard' };
+    if (curDiff) {
+      const lvl = state.levels[curDiff.id] || 1;
+      if (playLabel) playLabel.textContent = 'PLAY';
+      if (playSub) playSub.textContent = `${enNames[curDiff.id] || curDiff.shortName} · ${curDiff.gridSize}×${curDiff.gridSize} · Level ${lvl}`;
     }
   }
 

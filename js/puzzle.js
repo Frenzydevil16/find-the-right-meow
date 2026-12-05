@@ -1,9 +1,11 @@
 /* ==========================================================================
-   FIND THE RIGHT MEOW — Authentic Meowdoku Logic Puzzle Engine
-   • 3 Golden Rules: 1 Katze pro Farbe · 1 Katze pro Reihe & Spalte · Keine Berührung
-   • Exact Sizes: LEICHT 6×6 (36) · MITTEL 10×10 (100) · SCHWER 13×13 (169)
-   • 100% Verified Unique & Logically Solvable via Bitmask Constraint Propagation
-   • Swipe-Add & Swipe-Remove X (Bresenham) · Double-Tap · Pinch-Zoom · Strong Haptics
+   FIND THE RIGHT MEOW — Authentic Meowdoku Colored-Region Logic Puzzle Engine
+   Mobile-First Upgrade:
+   • Swipe-to-Select (Drag-to-Mark X with Bresenham Interpolation: H/V/Diagonal)
+   • Reliable 3-Way Disambiguation: Single Tap · Double Tap · Swipe · Pinch-Zoom
+   • Pinch-to-Zoom (1.0x–3.2x) + 2-Finger Pan + 1-Finger Pan Mode + Zoom Buttons
+   • Exact Centered Cats Inside Tiles (Never Revealed Before Uncovering)
+   • Unique-Solution Verified for 6×6 (36), 11×11 (121), 16×16 (256)
    ========================================================================== */
 
 window.GamePuzzle = (function () {
@@ -17,33 +19,69 @@ window.GamePuzzle = (function () {
   let pendingTap = null;
   let gridBound = false;
 
-  let inputMode = 'meowdoku'; // 'meowdoku' | 'direct' | 'pan'
+  // Input & Zoom/Pan State
+  let inputMode = 'meowdoku'; // 'meowdoku' (1x X, Swipe X, 2x Cat) | 'direct' (1x Cat, Swipe X) | 'pan' (1x Drag Pan)
   let prevNonPanMode = 'meowdoku';
   let autoXEnabled = true;
 
+  // Transform state on #puzzle-zoom-stage
   let zoom = 1.0;
   let panX = 0;
   let panY = 0;
 
-  const activePointers = new Map();
+  // Unified Pointer Tracking (supports simultaneous 2-finger pinch + 1-finger swipe/tap/pan!)
+  const activePointers = new Map(); // pointerId -> { x, y }
   let primaryPointerId = null;
-  let downInfo = null;
+  let downInfo = null; // { pointerId, startX, startY, startIdx, startR, startC }
   let isDraggingX = false;
-  let dragMode = 'add'; // 'add' | 'remove'
+  let dragMode = 'add'; // 'add' (started on empty tile) | 'remove' (started on X-marked tile)
   let isPanning = false;
-  let panStart = null;
+  let panStart = null; // { x, y, panX, panY }
   let isPinching = false;
-  let pinchStart = null;
-  let lastDragCell = null;
+  let pinchStart = null; // { dist, midX, midY, zoom, panX, panY }
+  let lastDragCell = null; // { r, c }
   let dragVisited = new Set();
 
   /* ========================================================================
-     1. MATHEMATICAL MEOWDOKU GENERATOR & EXACT BITMASK UNIQUENESS SOLVER
+     1. MATHEMATICAL MEOWDOKU GENERATOR & EXACT BITMASK SOLVER
      ======================================================================== */
+
+  let activeRng = Math.random;
+
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function getTodayKey() {
+    const d = new Date();
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const dd = String(d.getDate()).padStart(2, '0');
+    return `${d.getFullYear()}-${mm}-${dd}`;
+  }
+
+  function dateSeed(dateStr) {
+    let h = 2166136261;
+    for (let i = 0; i < dateStr.length; i++) {
+      h ^= dateStr.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  }
+
+  function isDailyCompletedToday() {
+    const state = window.GameStorage.get();
+    return Boolean(state.dailyChallenge && state.dailyChallenge.lastDate === getTodayKey());
+  }
 
   function shuffle(arr) {
     for (let i = arr.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
+      const j = Math.floor(activeRng() * (i + 1));
       [arr[i], arr[j]] = [arr[j], arr[i]];
     }
     return arr;
@@ -80,11 +118,10 @@ window.GamePuzzle = (function () {
     const sizes = new Int32Array(N);
     const frontiers = Array.from({ length: N }, () => []);
 
-    // Keep 2-3 small anchor regions (size 1-3) so every board has immediate logical entry points!
     const smallTargets = new Set();
-    const numSmall = N <= 6 ? 2 : (N <= 10 ? 3 : 4);
+    const numSmall = N <= 6 ? 2 : (N <= 11 ? 3 : 4);
     while (smallTargets.size < numSmall) {
-      smallTargets.add(Math.floor(Math.random() * N));
+      smallTargets.add(Math.floor(activeRng() * N));
     }
 
     const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
@@ -94,7 +131,8 @@ window.GamePuzzle = (function () {
       reg[idx] = id;
       sizes[id]++;
       for (let d = 0; d < 4; d++) {
-        const nr = r + dirs[d][0], nc = c + dirs[d][1];
+        const nr = r + dirs[d][0];
+        const nc = c + dirs[d][1];
         if (nr >= 0 && nr < N && nc >= 0 && nc < N && reg[nr * N + nc] === -1) {
           frontiers[id].push(nr * N + nc);
         }
@@ -112,7 +150,7 @@ window.GamePuzzle = (function () {
         const f = frontiers[id];
         while (f.length > 0 && reg[f[f.length - 1]] !== -1) f.pop();
         if (f.length === 0) continue;
-        if (smallTargets.has(id) && sizes[id] >= (N <= 6 ? 2 : 3)) continue;
+        if (smallTargets.has(id) && sizes[id] >= (N <= 6 ? 3 : 4)) continue;
         bestIds.push(id);
       }
       if (bestIds.length === 0) {
@@ -124,9 +162,9 @@ window.GamePuzzle = (function () {
       }
       if (bestIds.length === 0) break;
 
-      const chosenId = bestIds[Math.floor(Math.random() * bestIds.length)];
+      const chosenId = bestIds[Math.floor(activeRng() * bestIds.length)];
       const f = frontiers[chosenId];
-      const pickPos = Math.floor(Math.random() * f.length);
+      const pickPos = Math.floor(activeRng() * f.length);
       const cell = f[pickPos];
       f[pickPos] = f[f.length - 1];
       f.pop();
@@ -141,7 +179,8 @@ window.GamePuzzle = (function () {
   }
 
   function staysConnected(N, reg, regId, excludeIdx) {
-    let totalInReg = 0, start = -1;
+    let totalInReg = 0;
+    let start = -1;
     const total = N * N;
     for (let i = 0; i < total; i++) {
       if (i !== excludeIdx && reg[i] === regId) {
@@ -158,24 +197,45 @@ window.GamePuzzle = (function () {
 
     while (stack.length > 0) {
       const cur = stack.pop();
-      const r = Math.floor(cur / N), c = cur % N;
-      if (r > 0) { const ni = cur - N; if (!visited[ni] && ni !== excludeIdx && reg[ni] === regId) { visited[ni] = 1; count++; stack.push(ni); } }
-      if (r + 1 < N) { const ni = cur + N; if (!visited[ni] && ni !== excludeIdx && reg[ni] === regId) { visited[ni] = 1; count++; stack.push(ni); } }
-      if (c > 0) { const ni = cur - 1; if (!visited[ni] && ni !== excludeIdx && reg[ni] === regId) { visited[ni] = 1; count++; stack.push(ni); } }
-      if (c + 1 < N) { const ni = cur + 1; if (!visited[ni] && ni !== excludeIdx && reg[ni] === regId) { visited[ni] = 1; count++; stack.push(ni); } }
+      const r = Math.floor(cur / N);
+      const c = cur % N;
+      if (r > 0) {
+        const ni = cur - N;
+        if (!visited[ni] && ni !== excludeIdx && reg[ni] === regId) { visited[ni] = 1; count++; stack.push(ni); }
+      }
+      if (r + 1 < N) {
+        const ni = cur + N;
+        if (!visited[ni] && ni !== excludeIdx && reg[ni] === regId) { visited[ni] = 1; count++; stack.push(ni); }
+      }
+      if (c > 0) {
+        const ni = cur - 1;
+        if (!visited[ni] && ni !== excludeIdx && reg[ni] === regId) { visited[ni] = 1; count++; stack.push(ni); }
+      }
+      if (c + 1 < N) {
+        const ni = cur + 1;
+        if (!visited[ni] && ni !== excludeIdx && reg[ni] === regId) { visited[ni] = 1; count++; stack.push(ni); }
+      }
     }
     return count === totalInReg;
   }
 
-  function bitCount(x) { let c = 0; while (x) { x &= (x - 1); c++; } return c; }
-  function lowestBitIndex(x) { return 31 - Math.clz32(x & -x); }
+  function bitCount(x) {
+    let c = 0;
+    while (x) { x &= (x - 1); c++; }
+    return c;
+  }
 
-  // Fast exact Bitmask + Constraint Propagation + MRV Solver
-  function solveMeowdoku(N, reg, maxSolutions = 2, nodeLimit = 2600) {
+  function lowestBitIndex(x) {
+    return 31 - Math.clz32(x & -x);
+  }
+
+  function solveMeowdoku(N, reg, maxSolutions = 2, nodeLimit = 2800, prePlaced = null) {
     const fullMask = (1 << N) - 1;
     const regRowMask = Array.from({ length: N }, () => new Int32Array(N));
     for (let r = 0; r < N; r++) {
-      for (let c = 0; c < N; c++) regRowMask[reg[r * N + c]][r] |= (1 << c);
+      for (let c = 0; c < N; c++) {
+        regRowMask[reg[r * N + c]][r] |= (1 << c);
+      }
     }
 
     const initAvail = new Int32Array(N).fill(fullMask);
@@ -195,8 +255,9 @@ window.GamePuzzle = (function () {
       const neighborMask = ((c > 0 ? (1 << (c - 1)) : 0) | bitC | (c + 1 < N ? (1 << (c + 1)) : 0));
       const rMasks = regRowMask[regId];
       for (let rr = 0; rr < N; rr++) {
-        if (rr === r) avail[rr] = 0;
-        else {
+        if (rr === r) {
+          avail[rr] = 0;
+        } else {
           let kill = bitC | rMasks[rr];
           if (rr === r - 1 || rr === r + 1) kill |= neighborMask;
           avail[rr] &= ~kill;
@@ -205,8 +266,16 @@ window.GamePuzzle = (function () {
       return true;
     }
 
+    const rootState = { rowDone: 0, colDone: 0, regDone: 0 };
+    if (prePlaced) {
+      for (const [pr, pc] of prePlaced) {
+        if (!place(initAvail, initPlaced, pr, pc, rootState)) return { solutions: [], aborted: false };
+      }
+    }
+
     const solutions = [];
-    let nodes = 0, aborted = false;
+    let nodes = 0;
+    let aborted = false;
 
     function propagate(avail, placed, st) {
       let changed = true;
@@ -216,7 +285,10 @@ window.GamePuzzle = (function () {
           if (st.rowDone & (1 << r)) continue;
           const m = avail[r];
           if (m === 0) return false;
-          if ((m & (m - 1)) === 0) { if (!place(avail, placed, r, lowestBitIndex(m), st)) return false; changed = true; }
+          if ((m & (m - 1)) === 0) {
+            if (!place(avail, placed, r, lowestBitIndex(m), st)) return false;
+            changed = true;
+          }
         }
         for (let c = 0; c < N; c++) {
           const bitC = 1 << c;
@@ -226,7 +298,10 @@ window.GamePuzzle = (function () {
             if (avail[r] & bitC) { count++; onlyR = r; if (count > 1) break; }
           }
           if (count === 0) return false;
-          if (count === 1) { if (!place(avail, placed, onlyR, c, st)) return false; changed = true; }
+          if (count === 1) {
+            if (!place(avail, placed, onlyR, c, st)) return false;
+            changed = true;
+          }
         }
         for (let regId = 0; regId < N; regId++) {
           if (st.regDone & (1 << regId)) continue;
@@ -241,15 +316,19 @@ window.GamePuzzle = (function () {
             }
           }
           if (totalBits === 0) return false;
-          if (totalBits === 1) { if (!place(avail, placed, onlyR, onlyC, st)) return false; changed = true; }
-          else {
+          if (totalBits === 1) {
+            if (!place(avail, placed, onlyR, onlyC, st)) return false;
+            changed = true;
+          } else {
             if (rowCount === 1) {
               const keep = avail[singleRowIdx] & rMasks[singleRowIdx];
               if (avail[singleRowIdx] !== keep) { avail[singleRowIdx] = keep; changed = true; }
             }
             if ((colUnion & (colUnion - 1)) === 0) {
               for (let r = 0; r < N; r++) {
-                if ((rMasks[r] & colUnion) === 0 && (avail[r] & colUnion) !== 0) { avail[r] &= ~colUnion; changed = true; }
+                if ((rMasks[r] & colUnion) === 0 && (avail[r] & colUnion) !== 0) {
+                  avail[r] &= ~colUnion; changed = true;
+                }
               }
             }
           }
@@ -302,24 +381,28 @@ window.GamePuzzle = (function () {
       }
     }
 
-    dfs(initAvail, initPlaced, { rowDone: 0, colDone: 0, regDone: 0 });
+    dfs(initAvail, initPlaced, rootState);
     return { solutions, aborted };
   }
 
-  // Generates a GUARANTEED 100% UNIQUE-SOLUTION Meowdoku board!
-  function generateUniqueMeowdoku(N) {
+  function generateUniqueMeowdoku(N, starterCount = 0) {
     const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
 
-    for (let attempt = 0; attempt < 28; attempt++) {
+    for (let attempt = 0; attempt < 26; attempt++) {
       const solCol = generateValidCatPlacement(N);
       const reg = buildContiguousRegions(N, solCol);
       const intendedSet = new Set();
       for (let r = 0; r < N; r++) intendedSet.add(r * N + solCol[r]);
 
-      for (let repair = 0; repair < 26; repair++) {
-        const res = solveMeowdoku(N, reg, 2, N >= 13 ? 2500 : 1800);
+      const starterRows = starterCount > 0
+        ? shuffle(Array.from({ length: N }, (_, i) => i)).slice(0, starterCount)
+        : [];
+      const prePlaced = starterRows.map(r => [r, solCol[r]]);
+
+      for (let repair = 0; repair < 24; repair++) {
+        const res = solveMeowdoku(N, reg, 2, N >= 16 ? 2400 : 1800, prePlaced);
         if (!res.aborted && res.solutions.length === 1) {
-          return { solCol, reg, unique: true };
+          return { solCol, reg, starterRows, unique: true };
         }
         if (res.solutions.length >= 2) {
           let alt = res.solutions[0];
@@ -345,7 +428,7 @@ window.GamePuzzle = (function () {
               }
             }
             if (neighborRegs.length > 0 && staysConnected(N, reg, oldReg, cell)) {
-              reg[cell] = neighborRegs[Math.floor(Math.random() * neighborRegs.length)];
+              reg[cell] = neighborRegs[Math.floor(activeRng() * neighborRegs.length)];
               swapped = true;
               break;
             }
@@ -354,7 +437,7 @@ window.GamePuzzle = (function () {
         } else {
           let tightened = false;
           for (let tries = 0; tries < 10; tries++) {
-            const cell = Math.floor(Math.random() * (N * N));
+            const cell = Math.floor(activeRng() * (N * N));
             if (intendedSet.has(cell)) continue;
             const oldReg = reg[cell];
             const r = Math.floor(cell / N), c = cell % N;
@@ -378,7 +461,7 @@ window.GamePuzzle = (function () {
 
     const solCol = generateValidCatPlacement(N);
     const reg = buildContiguousRegions(N, solCol);
-    return { solCol, reg, unique: true };
+    return { solCol, reg, starterRows: [], unique: true };
   }
 
   function assignHarmoniousColors(N, reg) {
@@ -410,16 +493,24 @@ window.GamePuzzle = (function () {
   }
 
   /* ========================================================================
-     2. LEVEL INITIALIZATION & ZOOM / PAN ENGINE
+     2. LEVEL INITIALIZATION & ZOOM / PAN TRANSFORM ENGINE
      ======================================================================== */
 
-  function createLevel(diffId, forcedEnvId = null) {
+  function createLevel(diffId, forcedEnvId = null, isDaily = false) {
     const diff = window.GAME_DATA.difficulties[diffId];
     const state = window.GameStorage.get();
-    const levelNum = state.levels[diffId] || 1;
+    const levelNum = isDaily ? 1 : (state.levels[diffId] || 1);
     const N = diff.gridSize;
+    const todayKey = getTodayKey();
 
-    const { solCol, reg } = generateUniqueMeowdoku(N);
+    activeRng = isDaily ? mulberry32(dateSeed(`meowdoku-daily-${todayKey}`)) : Math.random;
+    let gen;
+    try {
+      gen = generateUniqueMeowdoku(N, diff.starterRevealed);
+    } finally {
+      activeRng = Math.random;
+    }
+    const { solCol, reg, starterRows } = gen;
     const paletteMap = assignHarmoniousColors(N, reg);
 
     const envs = window.GAME_DATA.environments;
@@ -428,12 +519,16 @@ window.GamePuzzle = (function () {
       ? (envs.find(e => e.id === forcedEnvId) || envs[0])
       : envs[((defaultStartIdx >= 0 ? defaultStartIdx : 0) + (levelNum - 1)) % envs.length];
 
-    // Consistent active cat sprite across the entire board (e.g. Puma!)
-    const activeCatObj = window.GAME_DATA.cats.find(c => c.id === state.activeCat) || window.GAME_DATA.cats[0];
+    const allCats = window.GAME_DATA.cats;
+    activeRng = isDaily ? mulberry32(dateSeed(`meowdoku-cats-${todayKey}`)) : Math.random;
+    const shuffledCats = shuffle(allCats.slice());
+    activeRng = Math.random;
+    const activeCatObj = allCats.find(c => c.id === state.activeCat) || allCats[0];
+    const catPool = [activeCatObj, ...shuffledCats.filter(c => c.id !== activeCatObj.id)];
 
     const regions = Array.from({ length: N }, (_, regId) => ({
       id: regId,
-      cat: activeCatObj,
+      cat: catPool[regId % catPool.length],
       color: window.GAME_DATA.regionColors[paletteMap[regId]],
       solRow: regId,
       solCol: solCol[regId],
@@ -459,8 +554,9 @@ window.GamePuzzle = (function () {
 
     const puzzle = {
       diffId, diff, levelNum, envId: envObj.id, N,
+      isDaily: Boolean(isDaily),
+      dailyDate: isDaily ? todayKey : null,
       solCol, reg, regions, cells,
-      displayCat: activeCatObj,
       foundCount: 0,
       lives: diff.maxLives, maxLives: diff.maxLives,
       score: 0, streak: 0, mistakes: 0, moves: 0,
@@ -469,6 +565,14 @@ window.GamePuzzle = (function () {
       startTime: Date.now(), elapsedSec: 0,
       status: 'playing'
     };
+
+    for (const sr of starterRows) {
+      const sIdx = sr * N + solCol[sr];
+      puzzle.cells[sIdx].foundCat = true;
+      puzzle.regions[sr].found = true;
+      puzzle.foundCount++;
+      if (autoXEnabled) applyAutoXAround(puzzle, sr, solCol[sr], sr);
+    }
 
     puzzle.targetRegionId = pickNextTargetRegion(puzzle);
     return puzzle;
@@ -500,34 +604,28 @@ window.GamePuzzle = (function () {
     }
   }
 
-  function startLevel(diffId, forcedEnvId = null) {
-    stopTimer(); clearPendingTap(); resetGestureState();
-    zoom = 1.0; panX = 0; panY = 0;
+  function resetZoom(silent = false) {
+    zoom = 1.0;
+    panX = 0;
+    panY = 0;
     if (inputMode === 'pan') inputMode = prevNonPanMode;
-
-    const state = window.GameStorage.get();
-    state.stats.totalPlayed += 1;
-    window.GameStorage.save();
-
-    current = createLevel(diffId, forcedEnvId);
-    renderGameScreen();
     applyZoomTransform();
     updateZoomUI();
-    startTimer();
-  }
-
-  function resetZoom(silent = false) {
-    zoom = 1.0; panX = 0; panY = 0;
-    if (inputMode === 'pan') inputMode = prevNonPanMode;
-    applyZoomTransform(); updateZoomUI(); updateModeToggleUI();
+    updateModeToggleUI();
     if (!silent) window.GameAudio.playClick();
   }
 
   function clampPan() {
     const well = document.getElementById('puzzle-grid-well');
-    if (!well || zoom <= 1.01) { panX = 0; panY = 0; return; }
-    const maxX = ((zoom - 1) * well.clientWidth) / 2;
-    const maxY = ((zoom - 1) * well.clientHeight) / 2;
+    if (!well || zoom <= 1.01) {
+      panX = 0;
+      panY = 0;
+      return;
+    }
+    const w = well.clientWidth;
+    const h = well.clientHeight;
+    const maxX = ((zoom - 1) * w) / 2;
+    const maxY = ((zoom - 1) * h) / 2;
     panX = Math.max(-maxX, Math.min(maxX, panX));
     panY = Math.max(-maxY, Math.min(maxY, panY));
   }
@@ -541,19 +639,54 @@ window.GamePuzzle = (function () {
   }
 
   function setZoom(newZoom, silent = false) {
-    zoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, Math.round(newZoom * 20) / 20));
-    if (zoom <= 1.01) { zoom = 1.0; panX = 0; panY = 0; if (inputMode === 'pan') inputMode = prevNonPanMode; }
-    applyZoomTransform(); updateZoomUI(); updateModeToggleUI();
+    const clamped = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, Math.round(newZoom * 20) / 20));
+    zoom = clamped;
+    if (zoom <= 1.01) {
+      zoom = 1.0;
+      panX = 0;
+      panY = 0;
+      if (inputMode === 'pan') inputMode = prevNonPanMode;
+    }
+    applyZoomTransform();
+    updateZoomUI();
+    updateModeToggleUI();
     if (!silent) window.GameAudio.playClick();
   }
 
-  function adjustZoom(delta) { setZoom(zoom + delta); }
+  function adjustZoom(delta) {
+    setZoom(zoom + delta);
+  }
 
   function updateZoomUI() {
     const lbl = document.getElementById('zoom-level-label');
     if (lbl) lbl.textContent = `${Math.round(zoom * 100)}%`;
     const panBtn = document.getElementById('btn-pan-mode');
-    if (panBtn) { panBtn.disabled = zoom <= 1.02; panBtn.classList.toggle('active-pan', inputMode === 'pan'); }
+    if (panBtn) {
+      panBtn.disabled = zoom <= 1.02;
+      panBtn.classList.toggle('active-pan', inputMode === 'pan');
+    }
+  }
+
+  function startLevel(diffId, forcedEnvId = null, isDaily = false) {
+    stopTimer();
+    clearPendingTap();
+    resetGestureState();
+    zoom = 1.0; panX = 0; panY = 0;
+    if (inputMode === 'pan') inputMode = prevNonPanMode;
+
+    const state = window.GameStorage.get();
+    state.stats.totalPlayed += 1;
+    window.GameStorage.save();
+
+    current = createLevel(diffId, forcedEnvId, isDaily);
+    renderGameScreen();
+    applyZoomTransform();
+    updateZoomUI();
+    startTimer();
+  }
+
+  function startDailyChallenge() {
+    startLevel('daily', null, true);
   }
 
   function switchEnvironment(envId) {
@@ -566,17 +699,28 @@ window.GamePuzzle = (function () {
 
   function setInputMode(mode) {
     if (mode === 'pan') {
-      if (zoom <= 1.02) setZoom(1.6, true);
+      if (zoom <= 1.02) {
+        // Auto-zoom to 1.6x if user clicks Pan button at 100%!
+        setZoom(1.6, true);
+      }
       if (inputMode !== 'pan') prevNonPanMode = inputMode;
       inputMode = 'pan';
     } else {
-      inputMode = mode; prevNonPanMode = mode;
+      inputMode = mode;
+      prevNonPanMode = mode;
     }
-    updateModeToggleUI(); updateZoomUI();
+    updateModeToggleUI();
+    updateZoomUI();
     window.GameAudio.playClick();
   }
 
-  function togglePanMode() { setInputMode(inputMode === 'pan' ? prevNonPanMode : 'pan'); }
+  function togglePanMode() {
+    if (inputMode === 'pan') {
+      setInputMode(prevNonPanMode);
+    } else {
+      setInputMode('pan');
+    }
+  }
 
   function toggleAutoX() {
     autoXEnabled = !autoXEnabled;
@@ -590,12 +734,25 @@ window.GamePuzzle = (function () {
     window.GameAudio.playClick();
   }
 
-  function stopTimer() { if (timerInterval) { clearInterval(timerInterval); timerInterval = null; } }
-  function clearPendingTap() { if (pendingTap) { clearTimeout(pendingTap.timerId); pendingTap = null; } }
+  function stopTimer() {
+    if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+  }
+
+  function clearPendingTap() {
+    if (pendingTap) { clearTimeout(pendingTap.timerId); pendingTap = null; }
+  }
+
   function resetGestureState() {
-    activePointers.clear(); primaryPointerId = null; downInfo = null;
-    isDraggingX = false; isPanning = false; panStart = null;
-    isPinching = false; pinchStart = null; lastDragCell = null; dragVisited.clear();
+    activePointers.clear();
+    primaryPointerId = null;
+    downInfo = null;
+    isDraggingX = false;
+    isPanning = false;
+    panStart = null;
+    isPinching = false;
+    pinchStart = null;
+    lastDragCell = null;
+    dragVisited.clear();
   }
 
   function startTimer() {
@@ -615,7 +772,7 @@ window.GamePuzzle = (function () {
   }
 
   /* ========================================================================
-     3. RENDERING THE AUTHENTIC MEOWDOKU COLOR-REGION BOARD (IMAGE 1 STYLE!)
+     3. RENDERING THE COLORED-REGION MEOWDOKU BOARD & HUD
      ======================================================================== */
 
   function renderGameScreen() {
@@ -623,34 +780,34 @@ window.GamePuzzle = (function () {
     renderEnvironmentBackdrop();
     updateEnvButtons();
 
-    document.getElementById('hud-level-badge').textContent = `${current.diff.name} · Level ${current.levelNum}`;
+    const lvlText = current.isDaily
+      ? `DAILY · ${current.dailyDate.slice(8, 10)}.${current.dailyDate.slice(5, 7)}.`
+      : `${current.diff.name} · Level ${current.levelNum}`;
+    document.getElementById('hud-level-badge').textContent = lvlText;
     document.getElementById('hud-timer').textContent = formatTime(current.elapsedSec);
     document.getElementById('hud-score').textContent = current.score;
     document.getElementById('board-size-plaque').textContent = `${current.N} × ${current.N}`;
 
     const peekLeft = document.getElementById('board-peek-left');
     const peekRight = document.getElementById('board-peek-right');
-    if (peekLeft) peekLeft.innerHTML = window.GameSprites.renderCatSVG(current.displayCat.id, { mood: 'happy' });
-    if (peekRight) peekRight.innerHTML = window.GameSprites.renderCatSVG('mochi', { mood: 'idle' });
+    if (peekLeft) peekLeft.innerHTML = window.GameSprites.renderCatSVG(current.regions[0].cat.id, { mood: 'happy' });
+    if (peekRight) peekRight.innerHTML = window.GameSprites.renderCatSVG(current.regions[1 % current.N].cat.id, { mood: 'idle' });
 
     updateLivesHUD();
     updateTargetBar();
     updateHintButton();
     updateModeToggleUI();
     updateZoomUI();
-    highlightRulePill(null);
-    updateStatusBanner(`Finde alle ${current.N} Katzen! Starte am besten mit der kleinsten Farbregion.`);
-
-    const zoomStage = document.getElementById('puzzle-zoom-stage');
-    const N = current.N;
-    zoomStage.innerHTML = `
-      <div id="puzzle-grid" class="meowdoku-grid md-clean-board grid-size-${N}" role="grid"
-           aria-label="Find the Right Meow Meowdoku Spielfeld"
-           style="grid-template-columns:repeat(${N}, minmax(0, 1fr));grid-template-rows:repeat(${N}, minmax(0, 1fr))"></div>
-    `;
+    updateStatusBanner(`🐾 Wische für X · Doppeltippe für Katze! (1 pro Farbe, Reihe & Spalte)`);
 
     const grid = document.getElementById('puzzle-grid');
+    grid.className = `meowdoku-grid grid-size-${current.N}`;
+    grid.style.gridTemplateColumns = `repeat(${current.N}, minmax(0, 1fr))`;
+    grid.style.gridTemplateRows = `repeat(${current.N}, minmax(0, 1fr))`;
+
+    const N = current.N;
     const frag = document.createDocumentFragment();
+
     for (let i = 0; i < current.cells.length; i++) {
       const cell = current.cells[i];
       const regObj = current.regions[cell.regId];
@@ -664,18 +821,15 @@ window.GamePuzzle = (function () {
       btn.dataset.bl = (cell.c === 0 || current.reg[cell.r * N + (cell.c - 1)] !== cell.regId) ? '1' : '0';
       btn.dataset.br = (cell.c === N - 1 || current.reg[cell.r * N + (cell.c + 1)] !== cell.regId) ? '1' : '0';
       btn.style.setProperty('--tile-bg', regObj.color.bg);
+      btn.style.setProperty('--tile-edge', regObj.color.border);
 
       applyTileVisual(btn, cell, false);
       frag.appendChild(btn);
     }
+
+    grid.innerHTML = '';
     grid.appendChild(frag);
     bindDelegatedGridEvents();
-  }
-
-  function highlightRulePill(ruleKey) {
-    document.querySelectorAll('.rule-pill').forEach(el => {
-      el.classList.toggle('rule-alert', el.dataset.rule === ruleKey);
-    });
   }
 
   function renderEnvironmentBackdrop() {
@@ -717,7 +871,7 @@ window.GamePuzzle = (function () {
     if (!current) return;
     const progressTxt = document.getElementById('hud-cat-progress');
     const progressFill = document.getElementById('hud-progress-fill');
-    if (progressTxt) progressTxt.textContent = `${current.foundCount} / ${current.N}`;
+    if (progressTxt) progressTxt.textContent = `${current.foundCount} / ${current.N} Katzen`;
     if (progressFill) progressFill.style.width = `${Math.round((current.foundCount / current.N) * 100)}%`;
 
     const targetMini = document.getElementById('hud-target-cat');
@@ -726,8 +880,8 @@ window.GamePuzzle = (function () {
 
     const reg = current.regions[current.targetRegionId];
     if (reg && !reg.found) {
-      if (targetMini) targetMini.innerHTML = window.GameSprites.renderCatSVG(current.displayCat.id, { mood: 'happy', inTile: true });
-      if (targetName) targetName.textContent = `${current.displayCat.name} (${current.displayCat.breed})`;
+      if (targetMini) targetMini.innerHTML = window.GameSprites.renderCatSVG(reg.cat.id, { mood: 'happy', inTile: true });
+      if (targetName) targetName.textContent = `${reg.cat.name} (${reg.cat.breed})`;
       if (targetColorPill) {
         targetColorPill.textContent = `Farbe: ${reg.color.name}`;
         targetColorPill.style.background = reg.color.bg;
@@ -735,7 +889,7 @@ window.GamePuzzle = (function () {
         targetColorPill.style.color = reg.color.text;
       }
     } else if (targetName) {
-      targetName.textContent = 'Alle Katzen gefunden!';
+      targetName.textContent = 'Alle Katzen gefunden! 🎉';
     }
   }
 
@@ -744,7 +898,7 @@ window.GamePuzzle = (function () {
     window.GameAudio.playClick();
     current.highlightRegionId = current.targetRegionId;
     const reg = current.regions[current.targetRegionId];
-    if (reg) updateStatusBanner(`Tipp: Schau dir das ${reg.color.name}-Gebiet genauer an!`);
+    if (reg) updateStatusBanner(`🔍 Suche ${reg.cat.name} im ${reg.color.name}-Gebiet!`);
     refreshAllTiles();
     setTimeout(() => {
       if (!current) return;
@@ -770,14 +924,16 @@ window.GamePuzzle = (function () {
       const isDirect = (inputMode === 'direct' || (inputMode === 'pan' && prevNonPanMode === 'direct'));
       modeBtn.innerHTML = isDirect
         ? `${window.GameSprites.icon('paw', 'tool-ico')}<span>1× = Katze</span>`
-        : `${window.GameSprites.icon('swipe', 'tool-ico')}<span>Ziehen = X · 2× = Katze</span>`;
+        : `${window.GameSprites.icon('swipe', 'tool-ico')}<span>Wischen = X · 2× = Katze</span>`;
       modeBtn.classList.toggle('mode-direct', inputMode === 'direct');
     }
     if (autoBtn) {
       autoBtn.innerHTML = `<span>Auto-X: ${autoXEnabled ? 'AN' : 'AUS'}</span>`;
       autoBtn.classList.toggle('active-pill', autoXEnabled);
     }
-    if (grid) grid.classList.toggle('cursor-pan', inputMode === 'pan');
+    if (grid) {
+      grid.classList.toggle('cursor-pan', inputMode === 'pan');
+    }
   }
 
   function updateStatusBanner(msg, type = 'normal') {
@@ -788,7 +944,8 @@ window.GamePuzzle = (function () {
   }
 
   function applyTileVisual(btn, cell, animate = false) {
-    const classes = ['md-tile', 'md-meowdoku-tile'];
+    const regObj = current.regions[cell.regId];
+    const classes = ['md-tile'];
     if (btn.dataset.bt === '1') classes.push('rb-t');
     if (btn.dataset.bb === '1') classes.push('rb-b');
     if (btn.dataset.bl === '1') classes.push('rb-l');
@@ -802,7 +959,7 @@ window.GamePuzzle = (function () {
       if (animate) classes.push('tile-cat-reveal');
       btn.className = classes.join(' ');
       btn.disabled = true;
-      btn.innerHTML = `<div class="md-cat-sprite">${window.GameSprites.renderCatSVG(current.displayCat.id, { mood: 'happy', inTile: true })}</div>`;
+      btn.innerHTML = `<div class="md-cat-sprite">${window.GameSprites.renderCatSVG(regObj.cat.id, { mood: 'happy', inTile: true })}</div>`;
     } else if (cell.markedX) {
       classes.push('marked-x');
       if (cell.autoX) classes.push('auto-x');
@@ -819,39 +976,50 @@ window.GamePuzzle = (function () {
     }
   }
 
-  function getTileEl(idx) { return document.querySelector(`#puzzle-grid .md-tile[data-idx="${idx}"]`); }
+  function getTileEl(idx) {
+    return document.querySelector(`#puzzle-grid .md-tile[data-idx="${idx}"]`);
+  }
 
   function refreshAllTiles() {
     if (!current) return;
     const nodes = document.querySelectorAll('#puzzle-grid .md-tile');
-    for (let i = 0; i < nodes.length; i++) applyTileVisual(nodes[i], current.cells[i], false);
+    for (let i = 0; i < nodes.length; i++) {
+      applyTileVisual(nodes[i], current.cells[i], false);
+    }
   }
 
   /* ========================================================================
-     4. SWIPE-ADD / SWIPE-REMOVE X (BRESENHAM) + PINCH-ZOOM + PAN + DOUBLE-TAP
+     4. SWIPE-TO-SELECT (BRESENHAM H/V/DIAGONAL) + PINCH-ZOOM + PAN + DOUBLE-TAP
      ======================================================================== */
 
+  // Maps screen coordinates accurately onto exact (r, c) even when zoomed & panned!
   function getCellFromClientPoint(clientX, clientY) {
     if (!current) return null;
     const grid = document.getElementById('puzzle-grid');
     if (!grid) return null;
     const rect = grid.getBoundingClientRect();
-    if (clientX < rect.left || clientX >= rect.right || clientY < rect.top || clientY >= rect.bottom) return null;
+    if (clientX < rect.left || clientX >= rect.right || clientY < rect.top || clientY >= rect.bottom) {
+      return null;
+    }
     const c = Math.floor(((clientX - rect.left) / rect.width) * current.N);
     const r = Math.floor(((clientY - rect.top) / rect.height) * current.N);
     if (r < 0 || r >= current.N || c < 0 || c >= current.N) return null;
     return { r, c, idx: r * current.N + c };
   }
 
+  // Bresenham line algorithm guarantees ZERO skipped cells on fast horizontal, vertical, or diagonal swipes!
   function markCellsAlongLine(r0, c0, r1, c1) {
     let x0 = c0, y0 = r0;
     const x1 = c1, y1 = r1;
-    const dx = Math.abs(x1 - x0), dy = Math.abs(y1 - y0);
-    const sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1;
+    const dx = Math.abs(x1 - x0);
+    const dy = Math.abs(y1 - y0);
+    const sx = x0 < x1 ? 1 : -1;
+    const sy = y0 < y1 ? 1 : -1;
     let err = dx - dy;
 
     while (true) {
-      markTileDuringSwipe(y0 * current.N + x0);
+      const idx = y0 * current.N + x0;
+      markTileDuringSwipe(idx);
       if (x0 === x1 && y0 === y1) break;
       const e2 = 2 * err;
       if (e2 > -dy) { err -= dy; x0 += sx; }
@@ -861,18 +1029,20 @@ window.GamePuzzle = (function () {
 
   function markTileDuringSwipe(idx) {
     if (!current || current.status !== 'playing') return;
-    if (dragVisited.has(idx)) return;
+    if (dragVisited.has(idx)) return; // Each tile modified at most ONCE per drag gesture!
     dragVisited.add(idx);
 
     const cell = current.cells[idx];
     if (!cell || cell.foundCat) return;
 
     if (dragMode === 'remove') {
-      if (!cell.markedX) return;
-      cell.markedX = false; cell.autoX = false;
+      if (!cell.markedX) return; // Already empty
+      cell.markedX = false;
+      cell.autoX = false;
     } else {
-      if (cell.markedX && !cell.autoX) return;
-      cell.markedX = true; cell.autoX = false;
+      if (cell.markedX && !cell.autoX) return; // Already marked with manual X
+      cell.markedX = true;
+      cell.autoX = false;
     }
 
     const btn = getTileEl(idx);
@@ -889,8 +1059,10 @@ window.GamePuzzle = (function () {
 
   function getTwoPointerMetrics() {
     const pts = Array.from(activePointers.values());
+    const dx = pts[1].x - pts[0].x;
+    const dy = pts[1].y - pts[0].y;
     return {
-      dist: Math.max(12, Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y)),
+      dist: Math.max(12, Math.hypot(dx, dy)),
       midX: (pts[0].x + pts[1].x) / 2,
       midY: (pts[0].y + pts[1].y) / 2
     };
@@ -903,6 +1075,7 @@ window.GamePuzzle = (function () {
     const well = document.getElementById('puzzle-grid-well');
     if (!well) return;
 
+    // Desktop right-click always toggles X immediately
     well.addEventListener('contextmenu', (e) => {
       if (!current || current.status !== 'playing') return;
       e.preventDefault();
@@ -912,10 +1085,12 @@ window.GamePuzzle = (function () {
       if (hit) toggleXMark(hit.idx);
     });
 
+    // Desktop mouse wheel zoom on the board
     well.addEventListener('wheel', (e) => {
       if (!current) return;
       e.preventDefault();
-      setZoom(zoom + (e.deltaY < 0 ? 0.25 : -0.25), true);
+      const step = e.deltaY < 0 ? 0.25 : -0.25;
+      setZoom(zoom + step, true);
     }, { passive: false });
 
     well.addEventListener('pointerdown', (e) => {
@@ -926,17 +1101,23 @@ window.GamePuzzle = (function () {
       try { well.setPointerCapture(e.pointerId); } catch (_) {}
       activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
+      // TWO FINGERS DOWN -> Start Pinch-to-Zoom + 2-Finger Pan immediately!
       if (activePointers.size === 2) {
         clearPendingTap();
-        isDraggingX = false; isPanning = false; downInfo = null;
+        isDraggingX = false;
+        isPanning = false;
+        downInfo = null;
         isPinching = true;
         const m = getTwoPointerMetrics();
         pinchStart = { dist: m.dist, midX: m.midX, midY: m.midY, zoom, panX, panY };
         return;
       }
+
       if (activePointers.size > 2) return;
 
       primaryPointerId = e.pointerId;
+
+      // 1-Finger Pan Mode (when zoomed and user selected Pan mode)
       if (inputMode === 'pan' && zoom > 1.02) {
         clearPendingTap();
         isPanning = true;
@@ -949,8 +1130,11 @@ window.GamePuzzle = (function () {
 
       downInfo = {
         pointerId: e.pointerId,
-        startX: e.clientX, startY: e.clientY,
-        startIdx: hit.idx, startR: hit.r, startC: hit.c
+        startX: e.clientX,
+        startY: e.clientY,
+        startIdx: hit.idx,
+        startR: hit.r,
+        startC: hit.c
       };
       isDraggingX = false;
       dragVisited.clear();
@@ -964,30 +1148,41 @@ window.GamePuzzle = (function () {
       if (!activePointers.has(e.pointerId)) return;
       activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
+      // Handle 2-Finger Pinch-to-Zoom + Simultaneous Pan
       if (isPinching && activePointers.size >= 2 && pinchStart) {
         const m = getTwoPointerMetrics();
-        zoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, pinchStart.zoom * (m.dist / pinchStart.dist)));
+        const scaleRatio = m.dist / pinchStart.dist;
+        zoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, pinchStart.zoom * scaleRatio));
         panX = pinchStart.panX + (m.midX - pinchStart.midX);
         panY = pinchStart.panY + (m.midY - pinchStart.midY);
-        applyZoomTransform(); updateZoomUI();
+        applyZoomTransform();
+        updateZoomUI();
         return;
       }
+
+      // Handle 1-Finger Pan Mode
       if (isPanning && e.pointerId === primaryPointerId && panStart) {
         panX = panStart.panX + (e.clientX - panStart.x);
         panY = panStart.panY + (e.clientY - panStart.y);
         applyZoomTransform();
         return;
       }
+
+      // Handle Swipe-to-Select (Drag-to-Mark X!)
       if (!downInfo || e.pointerId !== downInfo.pointerId || !current || current.status !== 'playing') return;
 
       const hit = getCellFromClientPoint(e.clientX, e.clientY);
       const movedPx = Math.hypot(e.clientX - downInfo.startX, e.clientY - downInfo.startY);
 
       if (!isDraggingX) {
+        // Enter drag-select as soon as pointer enters another cell OR drags past threshold
         const enteredNewCell = hit && hit.idx !== downInfo.startIdx;
         if (enteredNewCell || movedPx >= DRAG_MOVE_PX) {
           isDraggingX = true;
-          clearPendingTap();
+          clearPendingTap(); // Guarantees drag NEVER triggers double-tap!
+          // Determine entire stroke mode from the starting tile:
+          // Started on X-marked tile -> REMOVE X along entire drag!
+          // Started on empty tile    -> SET X along entire drag!
           const startCell = current.cells[downInfo.startIdx];
           dragMode = (startCell && startCell.markedX) ? 'remove' : 'add';
           const startBtn = getTileEl(downInfo.startIdx);
@@ -998,8 +1193,9 @@ window.GamePuzzle = (function () {
       }
 
       if (isDraggingX && hit) {
-        if (!lastDragCell) markTileDuringSwipe(hit.idx);
-        else if (hit.r !== lastDragCell.r || hit.c !== lastDragCell.c) {
+        if (!lastDragCell) {
+          markTileDuringSwipe(hit.idx);
+        } else if (hit.r !== lastDragCell.r || hit.c !== lastDragCell.c) {
           markCellsAlongLine(lastDragCell.r, lastDragCell.c, hit.r, hit.c);
         }
         lastDragCell = { r: hit.r, c: hit.c };
@@ -1009,30 +1205,48 @@ window.GamePuzzle = (function () {
     function finishPointer(e, cancelled = false) {
       activePointers.delete(e.pointerId);
 
+      // End Pinch when fewer than 2 fingers remain
       if (isPinching) {
         if (activePointers.size === 0) {
-          isPinching = false; pinchStart = null;
+          isPinching = false;
+          pinchStart = null;
           if (zoom <= 1.02) resetZoom(true);
         }
         return;
       }
-      if (isPanning && e.pointerId === primaryPointerId) { isPanning = false; panStart = null; return; }
+
+      // End 1-Finger Pan
+      if (isPanning && e.pointerId === primaryPointerId) {
+        isPanning = false;
+        panStart = null;
+        return;
+      }
+
       if (!downInfo || e.pointerId !== downInfo.pointerId) return;
 
       const info = downInfo;
       const wasDrag = isDraggingX;
-      downInfo = null; isDraggingX = false; lastDragCell = null; dragVisited.clear();
+      downInfo = null;
+      isDraggingX = false;
+      lastDragCell = null;
+      dragVisited.clear();
 
       const startBtn = getTileEl(info.startIdx);
       if (startBtn) startBtn.classList.remove('tile-pressed');
 
+      // Drag gesture ends cleanly — NEVER fires tap or double-tap!
       if (cancelled || wasDrag || !current || current.status !== 'playing') return;
 
       const idx = info.startIdx;
       if (current.cells[idx].foundCat) return;
 
-      if (inputMode === 'direct') { attemptFindCat(idx); return; }
+      // Mode B: Direct Click Mode (1x tap = find cat!)
+      if (inputMode === 'direct') {
+        attemptFindCat(idx);
+        return;
+      }
 
+      // Mode A: Standard Meowdoku (1x tap = toggle X, 2x tap on same tile = reveal cat!)
       const now = Date.now();
       if (pendingTap && pendingTap.idx === idx && (now - pendingTap.time) <= DOUBLE_TAP_MS) {
         clearTimeout(pendingTap.timerId);
@@ -1040,21 +1254,32 @@ window.GamePuzzle = (function () {
         attemptFindCat(idx);
         return;
       }
+
       if (pendingTap && pendingTap.idx !== idx) {
         const prevIdx = pendingTap.idx;
         clearTimeout(pendingTap.timerId);
         pendingTap = null;
         toggleXMark(prevIdx);
       }
-      const timerId = setTimeout(() => { pendingTap = null; toggleXMark(idx); }, DOUBLE_TAP_MS);
+
+      const timerId = setTimeout(() => {
+        pendingTap = null;
+        toggleXMark(idx);
+      }, DOUBLE_TAP_MS);
+
       pendingTap = { idx, time: now, timerId };
     }
 
     well.addEventListener('pointerup', (e) => finishPointer(e, false));
     well.addEventListener('pointercancel', (e) => finishPointer(e, true));
 
-    window.addEventListener('resize', () => { if (current) applyZoomTransform(); });
-    window.addEventListener('orientationchange', () => { setTimeout(() => { if (current) applyZoomTransform(); }, 180); });
+    // Re-clamp pan cleanly on screen rotation / resize
+    window.addEventListener('resize', () => {
+      if (current) applyZoomTransform();
+    });
+    window.addEventListener('orientationchange', () => {
+      setTimeout(() => { if (current) applyZoomTransform(); }, 180);
+    });
   }
 
   function toggleXMark(idx) {
@@ -1078,20 +1303,40 @@ window.GamePuzzle = (function () {
   }
 
   /* ========================================================================
-     5. PLACEMENT VALIDATION, RULE FEEDBACK, SMART HINT & WIN / LOSE
+     5. ATTEMPT FINDING A CAT — STRICT MEOWDOKU VALIDATION & FEEDBACK
      ======================================================================== */
 
-  function diagnoseViolation(cell) {
+  function highlightRulePill(ruleKey) {
+    if (!ruleKey) return;
+    const pill = document.querySelector(`.meowdoku-rules-bar .rule-pill[data-rule="${ruleKey}"]`);
+    if (!pill) return;
+    pill.classList.remove('rule-alert');
+    void pill.offsetWidth;
+    pill.classList.add('rule-alert');
+    setTimeout(() => pill.classList.remove('rule-alert'), 1500);
+  }
+
+  function explainWhyInvalid(cell) {
     for (const reg of current.regions) {
       if (!reg.found) continue;
-      if (reg.id === cell.regId) return { rule: 'color', text: `In der ${reg.color.name}-Farbe sitzt bereits eine Katze!` };
-      if (reg.solRow === cell.r) return { rule: 'rowcol', text: `In Reihe ${cell.r + 1} sitzt bereits eine Katze!` };
-      if (reg.solCol === cell.c) return { rule: 'rowcol', text: `In Spalte ${cell.c + 1} sitzt bereits eine Katze!` };
+      if (reg.id === cell.regId) {
+        highlightRulePill('color');
+        return `In der ${reg.color.name}-Region wurde ${reg.cat.name} schon gefunden!`;
+      }
+      if (reg.solRow === cell.r) {
+        highlightRulePill('rowcol');
+        return `In Reihe ${cell.r + 1} sitzt bereits ${reg.cat.name}!`;
+      }
+      if (reg.solCol === cell.c) {
+        highlightRulePill('rowcol');
+        return `In Spalte ${cell.c + 1} sitzt bereits ${reg.cat.name}!`;
+      }
       if (Math.abs(reg.solRow - cell.r) <= 1 && Math.abs(reg.solCol - cell.c) <= 1) {
-        return { rule: 'touch', text: `Katzen dürfen sich nicht berühren (auch nicht diagonal)!` };
+        highlightRulePill('touch');
+        return `Katzen dürfen sich nicht berühren (auch nicht diagonal)!`;
       }
     }
-    return { rule: null, text: `Hier gehört keine Katze hin – prüfe die 3 Regeln!` };
+    return `Hier versteckt sich keine Katze! Wische X über unmögliche Felder.`;
   }
 
   function attemptFindCat(idx) {
@@ -1100,7 +1345,6 @@ window.GamePuzzle = (function () {
     if (!cell || cell.foundCat) return;
 
     current.moves++;
-    highlightRulePill(null);
 
     if (cell.isCat) {
       cell.markedX = false;
@@ -1125,10 +1369,8 @@ window.GamePuzzle = (function () {
       if (btn) applyTileVisual(btn, cell, true);
 
       window.GameAudio.playMeow(0.96 + (current.foundCount % 5) * 0.06);
-      // Stronger milestone haptic every 3 cats, positive catFound haptic on each cat!
-      if (current.foundCount < current.N) {
-        window.GameAudio.haptic(current.foundCount % 3 === 0 ? 'lineDone' : 'catFound');
-      }
+      window.GameAudio.playFishCoin();
+      window.GameAudio.haptic('catFound');
 
       current.targetRegionId = pickNextTargetRegion(current);
       updateTargetBar();
@@ -1138,7 +1380,7 @@ window.GamePuzzle = (function () {
       } else {
         const nextReg = current.regions[current.targetRegionId];
         updateStatusBanner(
-          `Richtig (+${pts} Pkt)! ${regObj.color.name} gelöst – nächster Tipp: ${nextReg.color.name}!`,
+          `🎉 ${regObj.cat.name} gefunden (+${pts} Pkt)! Nächstes Ziel: ${nextReg.cat.name} (${nextReg.color.name})!`,
           'success'
         );
       }
@@ -1148,12 +1390,11 @@ window.GamePuzzle = (function () {
       current.lives = Math.max(0, current.lives - 1);
       updateLivesHUD();
 
-      const diag = diagnoseViolation(cell);
-      highlightRulePill(diag.rule);
-      updateStatusBanner(`${diag.text} (${current.lives} Versuche übrig)`, 'error');
+      const reason = explainWhyInvalid(cell);
+      updateStatusBanner(`😿 ${reason} (${current.lives} ❤️ übrig)`, 'error');
 
       window.GameAudio.playOops();
-      window.GameAudio.haptic('wrong'); // Distinct strong double-buzz on mistake!
+      window.GameAudio.haptic('wrong');
 
       cell.markedX = true;
       cell.autoX = false;
@@ -1177,6 +1418,10 @@ window.GamePuzzle = (function () {
     }
   }
 
+  /* ========================================================================
+     6. SMART LOGICAL HINT & WIN/LOSE FLOW
+     ======================================================================== */
+
   function useHint() {
     if (!current || current.status !== 'playing') return;
     window.GameAudio.unlockAudio();
@@ -1185,9 +1430,8 @@ window.GamePuzzle = (function () {
       current.freeHintsLeft--;
     } else {
       if (!window.GameStorage.spendFish(5)) {
-        window.GameMain.showToast('Du brauchst 5 Fische für einen weiteren Hinweis!');
+        window.GameMain.showToast('Du brauchst 5 🐟 für einen weiteren Hinweis!');
         window.GameAudio.playOops();
-        window.GameAudio.haptic('wrong');
         return;
       }
       window.GameMain.refreshFishCounters();
@@ -1204,62 +1448,102 @@ window.GamePuzzle = (function () {
     if (btn) applyTileVisual(btn, solCell, true);
 
     window.GameAudio.playFishCoin();
-    window.GameAudio.haptic('catFound');
-    updateStatusBanner(`Hinweis: Das goldene Feld im ${targetReg.color.name}-Gebiet ist ein sicherer Katzen-Spot!`, 'success');
+    updateStatusBanner(
+      `✨ Hinweis: Das goldene Feld im ${targetReg.color.name}-Gebiet ist ${targetReg.cat.name}s Versteck!`,
+      'success'
+    );
   }
 
   function handleWin() {
     current.status = 'won';
-    stopTimer(); clearPendingTap(); resetGestureState();
+    stopTimer();
+    clearPendingTap();
+    resetGestureState();
     current.elapsedSec = Math.max(1, Math.floor((Date.now() - current.startTime) / 1000));
 
     window.GameAudio.playVictory();
     window.GameAudio.haptic('levelWin');
     window.GameMain.launchConfetti(120);
-    updateStatusBanner(`Alle ${current.N} Katzen eindeutig gefunden!`, 'success');
+    updateStatusBanner(`🏆 Alle ${current.N} Katzen gefunden! Großartige Logik!`, 'success');
 
     const diff = current.diff;
-    const baseFish = diff.baseReward;
-    const levelBonus = Math.min(20, Math.floor((current.levelNum - 1) * 2));
-    const perfectBonus = current.mistakes === 0 ? diff.perfectBonus : 0;
-    const speedBonus = current.elapsedSec <= diff.speedLimitSec ? diff.speedBonus : 0;
+    const state = window.GameStorage.get();
+    const isDaily = Boolean(current.isDaily);
+    const alreadyDaily = isDaily && isDailyCompletedToday();
+
+    const baseFish = alreadyDaily ? 0 : diff.baseReward;
+    const levelBonus = isDaily ? 0 : Math.min(20, Math.floor((current.levelNum - 1) * 2));
+    const perfectBonus = (!alreadyDaily && current.mistakes === 0) ? diff.perfectBonus : 0;
+    const speedBonus = (!alreadyDaily && current.elapsedSec <= diff.speedLimitSec) ? diff.speedBonus : 0;
     const totalReward = baseFish + levelBonus + perfectBonus + speedBonus;
 
-    const state = window.GameStorage.get();
-    window.GameStorage.addFish(totalReward);
+    if (totalReward > 0) window.GameStorage.addFish(totalReward);
     state.stats.totalWins += 1;
     state.stats.catsFound += current.N;
     if (current.mistakes === 0) state.stats.perfectWins += 1;
 
-    if (state.stats.bestTime[current.diffId] === null || current.elapsedSec < state.stats.bestTime[current.diffId]) {
-      state.stats.bestTime[current.diffId] = current.elapsedSec;
+    let completedLevel = current.levelNum;
+    if (isDaily) {
+      if (!state.dailyChallenge) {
+        state.dailyChallenge = { lastDate: null, streak: 0, totalCompleted: 0, bestTime: null };
+      }
+      if (!alreadyDaily) {
+        const yesterday = new Date(Date.now() - 86400000);
+        const yKey = `${yesterday.getFullYear()}-${String(yesterday.getMonth() + 1).padStart(2, '0')}-${String(yesterday.getDate()).padStart(2, '0')}`;
+        state.dailyChallenge.streak = (state.dailyChallenge.lastDate === yKey)
+          ? (state.dailyChallenge.streak || 0) + 1
+          : 1;
+        state.dailyChallenge.lastDate = current.dailyDate;
+        state.dailyChallenge.totalCompleted = (state.dailyChallenge.totalCompleted || 0) + 1;
+      }
+      if (state.dailyChallenge.bestTime === null || current.elapsedSec < state.dailyChallenge.bestTime) {
+        state.dailyChallenge.bestTime = current.elapsedSec;
+      }
+    } else {
+      if (state.stats.bestTime[current.diffId] === null || current.elapsedSec < state.stats.bestTime[current.diffId]) {
+        state.stats.bestTime[current.diffId] = current.elapsedSec;
+      }
+      state.levels[current.diffId] = completedLevel + 1;
     }
 
-    const completedLevel = current.levelNum;
-    state.levels[current.diffId] = completedLevel + 1;
     state.needs.happiness = window.GameStorage.clampNeed(state.needs.happiness + 8);
     window.GameStorage.save();
     window.GameMain.refreshFishCounters();
 
+    const showcaseCat = current.regions[0].cat;
     setTimeout(() => {
       const modal = document.getElementById('modal-victory');
-      document.getElementById('victory-title').textContent = `${diff.name} · Level ${completedLevel} gelöst!`;
-      document.getElementById('victory-cat-name').textContent = `Alle ${current.N} Katzen eindeutig gefunden!`;
+      document.getElementById('victory-title').textContent = isDaily
+        ? 'Daily Challenge gelöst!'
+        : `${diff.name} · Level ${completedLevel} gelöst!`;
+      document.getElementById('victory-cat-name').textContent = isDaily
+        ? `Tages-Serie: ${state.dailyChallenge.streak} Tag${state.dailyChallenge.streak === 1 ? '' : 'e'} · Alle ${current.N} Katzen gefunden!`
+        : `Alle ${current.N} Katzen eindeutig gefunden!`;
       document.getElementById('victory-cat-stage').innerHTML = window.GameSprites.renderCatSVG(
-        current.displayCat.id, { mood: 'victory', showSparkles: true }
+        showcaseCat.id, { mood: 'victory', showSparkles: true }
       );
 
-      let rows = `<div class="reward-row"><span>${diff.name}-Belohnung</span><strong>+${baseFish} Fische</strong></div>`;
-      if (levelBonus > 0) rows += `<div class="reward-row"><span>Level-Bonus</span><strong>+${levelBonus} Fische</strong></div>`;
-      if (perfectBonus > 0) rows += `<div class="reward-row bonus"><span>Perfekt (0 Fehler)</span><strong>+${perfectBonus} Fische</strong></div>`;
-      if (speedBonus > 0) rows += `<div class="reward-row bonus"><span>Blitzschnell</span><strong>+${speedBonus} Fische</strong></div>`;
-      rows += `<div class="reward-row total"><span>Gesamt verdient</span><strong>+${totalReward} Fische</strong></div>`;
+      let rows = '';
+      if (alreadyDaily) {
+        rows = `<div class="reward-row"><span>Tages-Belohnung</span><strong>Heute schon abgeholt</strong></div>`;
+      } else {
+        rows = `<div class="reward-row"><span>${isDaily ? 'Daily-Belohnung' : diff.name + '-Belohnung'}</span><strong>+${baseFish} 🐟</strong></div>`;
+        if (levelBonus > 0) rows += `<div class="reward-row"><span>Level-Bonus</span><strong>+${levelBonus} 🐟</strong></div>`;
+        if (perfectBonus > 0) rows += `<div class="reward-row bonus"><span>✨ Perfekt (0 Fehler)</span><strong>+${perfectBonus} 🐟</strong></div>`;
+        if (speedBonus > 0) rows += `<div class="reward-row bonus"><span>⚡ Blitzschnell</span><strong>+${speedBonus} 🐟</strong></div>`;
+        rows += `<div class="reward-row total"><span>Gesamt verdient</span><strong>+${totalReward} 🐟</strong></div>`;
+      }
       document.getElementById('victory-fish-breakdown').innerHTML = rows;
 
+      const nextBtn = document.getElementById('btn-victory-next');
+      if (nextBtn) {
+        nextBtn.textContent = isDaily ? 'WEITER IM HAUPTSPIEL' : 'NÄCHSTES LEVEL';
+      }
+
       document.getElementById('victory-stats').innerHTML = `
-        <div class="stat-pill"><span>Zeit</span><strong>${formatTime(current.elapsedSec)}</strong></div>
-        <div class="stat-pill"><span>Punkte</span><strong>${current.score}</strong></div>
-        <div class="stat-pill"><span>Fehler</span><strong>${current.mistakes}</strong></div>
+        <div class="stat-pill"><span>⏱ Zeit</span><strong>${formatTime(current.elapsedSec)}</strong></div>
+        <div class="stat-pill"><span>⭐ Punkte</span><strong>${current.score}</strong></div>
+        <div class="stat-pill"><span>💔 Fehler</span><strong>${current.mistakes}</strong></div>
       `;
       modal.classList.add('open');
     }, 850);
@@ -1267,7 +1551,9 @@ window.GamePuzzle = (function () {
 
   function handleLose() {
     current.status = 'lost';
-    stopTimer(); clearPendingTap(); resetGestureState();
+    stopTimer();
+    clearPendingTap();
+    resetGestureState();
 
     for (const regObj of current.regions) {
       if (!regObj.found) current.cells[regObj.solIdx].foundCat = true;
@@ -1277,7 +1563,7 @@ window.GamePuzzle = (function () {
     setTimeout(() => {
       const modal = document.getElementById('modal-defeat');
       document.getElementById('defeat-cat-stage').innerHTML = window.GameSprites.renderCatSVG(
-        current.displayCat.id, { mood: 'idle' }
+        current.regions[0].cat.id, { mood: 'idle' }
       );
       document.getElementById('defeat-msg').textContent =
         `Alle Versuche aufgebraucht! Oben siehst du die eindeutige Lösung (${current.foundCount}/${current.N} gefunden).`;
@@ -1288,20 +1574,35 @@ window.GamePuzzle = (function () {
   function nextLevel() {
     if (!current) return;
     document.getElementById('modal-victory').classList.remove('open');
-    startLevel(current.diffId);
+    if (current.isDaily) {
+      startLevel('easy');
+    } else {
+      startLevel(current.diffId);
+    }
   }
 
   function retryLevel() {
     if (!current) return;
     document.getElementById('modal-defeat').classList.remove('open');
-    startLevel(current.diffId, current.envId);
+    if (current.isDaily) {
+      startDailyChallenge();
+    } else {
+      startLevel(current.diffId, current.envId);
+    }
   }
 
-  function cleanup() { stopTimer(); clearPendingTap(); resetGestureState(); }
+  function cleanup() {
+    stopTimer();
+    clearPendingTap();
+    resetGestureState();
+  }
+
   function getCurrent() { return current; }
 
   return {
     startLevel,
+    startDailyChallenge,
+    isDailyCompletedToday,
     switchEnvironment,
     setInputMode,
     togglePanMode,

@@ -105,6 +105,13 @@ window.GameStorage = (function () {
         bestMoves: { easy: null, medium: null, hard: null },
         achievements: []
       },
+      // Daily Challenge Meow-Doku Progress
+      dailyChallenge: {
+        lastDate: null,
+        streak: 0,
+        totalCompleted: 0,
+        bestTime: null
+      },
       stats: {
         totalWins: 0,
         totalPlayed: 0,

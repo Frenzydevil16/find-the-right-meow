@@ -12,79 +12,125 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/style.css?v=20261205_v6" />
 </head>
 <body>
   <canvas id="confetti-canvas" aria-hidden="true"></canvas>
   <div id="toast-notification" class="toast-notification" role="status" aria-live="polite"></div>
 
   <!-- ======================================================================
-       SCREEN 1: LIVING INDIE TITLE SCREEN (No giant white website box!)
+       SCREEN 1: REDESIGNED 2D CARTOON MOBILE-GAME START SCREEN
        ====================================================================== -->
-  <section id="screen-menu" class="screen active">
-    <div id="menu-env-backdrop" class="screen-env-layer"></div>
+  <section id="screen-menu" class="screen screen-home active">
+    <!-- Layered Animated Pastel Sky, Clouds, Drifting Paws & Rolling Cat Meadow -->
+    <div class="home-backdrop" aria-hidden="true">
+      <div class="home-sun-glow"></div>
+      <div class="home-cloud hc-1"></div>
+      <div class="home-cloud hc-2"></div>
+      <div class="home-cloud hc-3"></div>
+      <div class="home-petal hp-1"></div>
+      <div class="home-petal hp-2"></div>
+      <div class="home-petal hp-3"></div>
+      <div class="home-petal hp-4"></div>
+      <div class="home-paw-bg hpb-1"></div>
+      <div class="home-paw-bg hpb-2"></div>
+      <div class="home-hills">
+        <svg viewBox="0 0 1440 340" preserveAspectRatio="none" class="home-hills-svg">
+          <path d="M0,150 Q260,55 560,120 T1120,105 T1440,145 L1440,340 L0,340 Z" fill="#DDF1D5" />
+          <path d="M0,210 Q360,120 740,185 T1440,175 L1440,340 L0,340 Z" fill="#C6E8BF" />
+          <path d="M0,270 Q480,215 960,260 T1440,245 L1440,340 L0,340 Z" fill="#B2DFAC" />
+        </svg>
+      </div>
+    </div>
 
-    <div class="title-stage">
-      <!-- Floating Top Game Bar -->
-      <header class="menu-top-bar">
-        <div class="menu-stats-strip" id="menu-stats-strip"></div>
-        <div class="menu-top-right">
-          <div class="fish-pill pill-compact" title="Deine Fische">
+    <div class="home-stage">
+      <!-- Compact Floating Top Bar -->
+      <header class="home-top-bar">
+        <div class="home-stats-pill" id="menu-stats-strip"></div>
+        <div class="home-top-right">
+          <div class="fish-pill pill-compact home-fish-pill" title="Deine Fische">
             <span class="fish-badge-icon"></span>
             <span class="fish-count-value">30</span>
           </div>
-          <button type="button" class="btn-icon-round btn-fullscreen-toggle" title="Vollbild umschalten" aria-label="Vollbild umschalten"></button>
+          <button type="button" class="btn-icon-round btn-fullscreen-toggle home-fs-btn" title="Vollbild umschalten" aria-label="Vollbild umschalten"></button>
         </div>
       </header>
 
-      <!-- Carved Wooden Title Logo Floating Over Sunlit Sky -->
-      <div class="menu-hero">
-        <img src="assets/title-banner.png" alt="Find the Right Meow" class="title-banner-img" />
+      <!-- Central 2D Cartoon Title Emblem -->
+      <div class="home-hero-brand">
+        <div class="home-sparkle hs-left" aria-hidden="true">✦</div>
+        <div class="home-sparkle hs-right" aria-hidden="true">✦</div>
+        <div class="home-title-emblem">
+          <span class="home-eyebrow">MEOW-DOKU LOGIK-RÄTSEL</span>
+          <h1 class="home-game-title">
+            <span class="title-line-top">Find the</span>
+            <span class="title-line-main">Right Meow</span>
+          </h1>
+        </div>
       </div>
 
-      <!-- Cozy Wooden Garden Ledge with 5 Distinct Animated Cats -->
-      <div class="cat-ledge-wrap">
-        <div class="menu-cat-cast" id="menu-cat-cast" title="Tippe eine Katze an!"></div>
-        <div class="cat-ledge-plank" aria-hidden="true"></div>
+      <!-- Living Animated Cat Meadow Stage (Tap any cat to hear it meow!) -->
+      <div class="home-cat-stage-wrap">
+        <div class="home-cat-cushion" aria-hidden="true"></div>
+        <div class="home-cat-cast" id="menu-cat-cast" title="Tippe eine Katze an!"></div>
       </div>
 
-      <!-- Stitched Cloth / Painted Wood Difficulty Ribbons -->
-      <div class="menu-difficulty-selector" id="menu-difficulty-selector" role="radiogroup" aria-label="Schwierigkeitsgrad"></div>
+      <!-- Uncluttered Mobile-Game Action Stack -->
+      <div class="home-action-card">
+        <!-- Sleek 3-Segment Difficulty Selector (Easy 6×6 · Medium 10×10 · Hard 13×13) -->
+        <div class="home-diff-bar" id="menu-difficulty-selector" role="radiogroup" aria-label="Schwierigkeitsgrad wählen"></div>
 
-      <!-- Prominent Tactile Carved-Wood PLAY Plaque -->
-      <div class="menu-play-row">
-        <button type="button" id="btn-menu-play" class="btn-kawaii btn-wood-play">
-          <span data-icon="paw" data-icon-class="play-paw-ico"></span>
-          <span class="btn-label" id="btn-menu-play-label">PLAY · LEICHT (6×6)</span>
-          <span data-icon="paw" data-icon-class="play-paw-ico"></span>
+        <!-- Primary Hero PLAY Button -->
+        <button type="button" id="btn-menu-play" class="btn-home-play">
+          <span class="play-btn-shine" aria-hidden="true"></span>
+          <span data-icon="paw" data-icon-class="home-play-paw"></span>
+          <span class="home-play-text">
+            <strong id="btn-menu-play-label">PLAY</strong>
+            <small id="btn-menu-play-sub">Easy · 6×6 · Level 1</small>
+          </span>
+          <span data-icon="paw" data-icon-class="home-play-paw"></span>
         </button>
-        <button type="button" id="btn-menu-modes" class="btn-kawaii btn-modes-pill" title="Alle Spielmodi & Minispiele">
-          <span data-icon="flask" data-icon-class="modes-pill-ico"></span>
-          <span>SPIELMODI &amp; WATER SORT</span>
+
+        <!-- Daily Challenge Banner Button -->
+        <button type="button" id="btn-menu-daily" class="btn-home-daily">
+          <span class="daily-icon-badge" data-icon="star" data-icon-class="daily-star-ico"></span>
+          <span class="daily-text">
+            <strong>Daily Challenge</strong>
+            <small id="home-daily-sub">8×8 Tages-Rätsel · +40 Fische</small>
+          </span>
+          <span class="daily-status-chip" id="home-daily-chip">NEU</span>
         </button>
+
+        <!-- Compact Side-by-Side Feature Pills (MY CAT + Water Sort) -->
+        <div class="home-quick-row">
+          <button type="button" id="btn-menu-mycat" class="btn-home-quick quick-mycat">
+            <span data-icon="home" data-icon-class="quick-ico"></span>
+            <span>My Cat</span>
+          </button>
+          <button type="button" id="btn-menu-modes" class="btn-home-quick quick-watersort">
+            <span data-icon="flask" data-icon-class="quick-ico"></span>
+            <span>Water Sort</span>
+          </button>
+        </div>
       </div>
 
-      <!-- 5 Hand-Illustrated Wooden/Pastel Medallion Game Buttons -->
-      <nav class="menu-secondary-nav menu-nav-five" aria-label="Spielbereiche">
-        <button type="button" id="btn-menu-mycat" class="medallion-btn med-rose">
-          <span class="med-icon" data-icon="home" data-icon-class="med-svg"></span>
-          <span class="med-label">MY CAT</span>
+      <!-- Clean 4-Item Floating Bottom Mobile-Game Dock -->
+      <nav class="home-bottom-dock" aria-label="Hauptmenü">
+        <button type="button" id="btn-menu-collection" class="dock-btn dock-lavender">
+          <span class="dock-ico" data-icon="book" data-icon-class="dock-svg"></span>
+          <span class="dock-label">Collection</span>
         </button>
-        <button type="button" id="btn-menu-cafe" class="medallion-btn med-honey">
-          <span class="med-icon" data-icon="cafe" data-icon-class="med-svg"></span>
-          <span class="med-label">CAT CAFÉ</span>
+        <button type="button" id="btn-menu-cafe" class="dock-btn dock-honey">
+          <span class="dock-ico" data-icon="cafe" data-icon-class="dock-svg"></span>
+          <span class="dock-label">Café</span>
         </button>
-        <button type="button" id="btn-menu-collection" class="medallion-btn med-lavender">
-          <span class="med-icon" data-icon="book" data-icon-class="med-svg"></span>
-          <span class="med-label">KATZEN</span>
+        <button type="button" id="btn-menu-shop" class="dock-btn dock-sky">
+          <span class="dock-ico" data-icon="shop" data-icon-class="dock-svg"></span>
+          <span class="dock-label">Shop</span>
         </button>
-        <button type="button" id="btn-menu-shop" class="medallion-btn med-sky">
-          <span class="med-icon" data-icon="shop" data-icon-class="med-svg"></span>
-          <span class="med-label">SHOP</span>
-        </button>
-        <button type="button" id="btn-menu-settings" class="medallion-btn med-cream">
-          <span class="med-icon" data-icon="gear" data-icon-class="med-svg"></span>
-          <span class="med-label">SETTINGS</span>
+        <button type="button" id="btn-menu-settings" class="dock-btn dock-rose">
+          <span class="dock-ico" data-icon="gear" data-icon-class="dock-svg"></span>
+          <span class="dock-label">Settings</span>
         </button>
       </nav>
     </div>
@@ -603,16 +649,16 @@
     </div>
   </div>
 
-  <script src="js/data.js"></script>
-  <script src="js/storage.js"></script>
-  <script src="js/audio.js"></script>
-  <script src="js/sprites.js"></script>
-  <script src="js/environments.js"></script>
-  <script src="js/puzzle.js"></script>
-  <script src="js/watersort.js"></script>
-  <script src="js/room.js"></script>
-  <script src="js/shop.js"></script>
-  <script src="js/cafe.js"></script>
-  <script src="js/main.js"></script>
+  <script src="js/data.js?v=20261205_v5"></script>
+  <script src="js/storage.js?v=20261205_v5"></script>
+  <script src="js/audio.js?v=20261205_v5"></script>
+  <script src="js/sprites.js?v=20261205_v5"></script>
+  <script src="js/environments.js?v=20261205_v5"></script>
+  <script src="js/puzzle.js?v=20261205_v5"></script>
+  <script src="js/watersort.js?v=20261205_v5"></script>
+  <script src="js/room.js?v=20261205_v5"></script>
+  <script src="js/shop.js?v=20261205_v5"></script>
+  <script src="js/cafe.js?v=20261205_v5"></script>
+  <script src="js/main.js?v=20261205_v6"></script>
 </body>
 </html>
