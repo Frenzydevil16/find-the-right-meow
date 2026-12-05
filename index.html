@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Find the Right Meow" />
-  <meta name="theme-color" content="#FFB7D5" />
+  <meta name="theme-color" content="#F4C5CE" />
   <title>Find the Right Meow – Meowdoku Katzen-Rätselspiel</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -15,19 +15,17 @@
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
-  <!-- Confetti Canvas Overlay -->
   <canvas id="confetti-canvas" aria-hidden="true"></canvas>
-
-  <!-- Toast Notification -->
   <div id="toast-notification" class="toast-notification" role="status" aria-live="polite"></div>
 
   <!-- ======================================================================
-       SCREEN 1: COHESIVE KAWAII START SCREEN
+       SCREEN 1: LIVING INDIE TITLE SCREEN (No giant white website box!)
        ====================================================================== -->
   <section id="screen-menu" class="screen active">
     <div id="menu-env-backdrop" class="screen-env-layer"></div>
 
-    <div class="menu-container">
+    <div class="title-stage">
+      <!-- Floating Top Game Bar -->
       <header class="menu-top-bar">
         <div class="menu-stats-strip" id="menu-stats-strip"></div>
         <div class="menu-top-right">
@@ -35,54 +33,60 @@
             <span class="fish-badge-icon"></span>
             <span class="fish-count-value">30</span>
           </div>
-          <button type="button" class="btn-icon-round btn-fullscreen-toggle" title="Vollbild umschalten" aria-label="Vollbild umschalten">⛶</button>
+          <button type="button" class="btn-icon-round btn-fullscreen-toggle" title="Vollbild umschalten" aria-label="Vollbild umschalten"></button>
         </div>
       </header>
 
+      <!-- Carved Wooden Title Logo Floating Over Sunlit Sky -->
       <div class="menu-hero">
         <img src="assets/title-banner.png" alt="Find the Right Meow" class="title-banner-img" />
       </div>
 
-      <!-- Animated Cat Cast Strip (strictly contained inside box on all phones!) -->
-      <div class="menu-cat-cast" id="menu-cat-cast" title="Tippe eine Katze an!"></div>
+      <!-- Cozy Wooden Garden Ledge with 5 Distinct Animated Cats -->
+      <div class="cat-ledge-wrap">
+        <div class="menu-cat-cast" id="menu-cat-cast" title="Tippe eine Katze an!"></div>
+        <div class="cat-ledge-plank" aria-hidden="true"></div>
+      </div>
 
-      <!-- Direct 3-Difficulty Selector -->
+      <!-- Stitched Cloth / Painted Wood Difficulty Ribbons -->
       <div class="menu-difficulty-selector" id="menu-difficulty-selector" role="radiogroup" aria-label="Schwierigkeitsgrad"></div>
 
-      <!-- Prominent Big PLAY Button -->
+      <!-- Prominent Tactile Carved-Wood PLAY Plaque -->
       <button type="button" id="btn-menu-play" class="btn-kawaii btn-wood-play">
-        <span class="btn-ico">🐾</span>
+        <span data-icon="paw" data-icon-class="play-paw-ico"></span>
         <span class="btn-label" id="btn-menu-play-label">PLAY · LEICHT (6×6)</span>
-        <span class="btn-ico">🐾</span>
+        <span data-icon="paw" data-icon-class="play-paw-ico"></span>
       </button>
 
-      <!-- Secondary Feature Dock -->
-      <nav class="menu-secondary-nav" aria-label="Weitere Bereiche">
-        <button type="button" id="btn-menu-mycat" class="btn-kawaii btn-pastel-pink">
-          <span>🏠</span><span>MY CAT</span>
+      <!-- 4 Hand-Illustrated Wooden/Pastel Medallion Game Buttons -->
+      <nav class="menu-secondary-nav" aria-label="Spielbereiche">
+        <button type="button" id="btn-menu-mycat" class="medallion-btn med-rose">
+          <span class="med-icon" data-icon="home" data-icon-class="med-svg"></span>
+          <span class="med-label">MY CAT</span>
         </button>
-        <button type="button" id="btn-menu-collection" class="btn-kawaii btn-pastel-lavender">
-          <span>📖</span><span>KATZEN</span>
+        <button type="button" id="btn-menu-collection" class="medallion-btn med-lavender">
+          <span class="med-icon" data-icon="book" data-icon-class="med-svg"></span>
+          <span class="med-label">KATZEN</span>
         </button>
-        <button type="button" id="btn-menu-shop" class="btn-kawaii btn-pastel-sky">
-          <span>🛍️</span><span>SHOP</span>
+        <button type="button" id="btn-menu-shop" class="medallion-btn med-sky">
+          <span class="med-icon" data-icon="shop" data-icon-class="med-svg"></span>
+          <span class="med-label">BOUTIQUE</span>
         </button>
-        <button type="button" id="btn-menu-settings" class="btn-kawaii btn-pastel-cream">
-          <span>⚙️</span><span>SETTINGS</span>
+        <button type="button" id="btn-menu-settings" class="medallion-btn med-cream">
+          <span class="med-icon" data-icon="gear" data-icon-class="med-svg"></span>
+          <span class="med-label">OPTIONEN</span>
         </button>
       </nav>
     </div>
   </section>
 
   <!-- ======================================================================
-       SCREEN 2: MAIN MEOWDOKU PUZZLE GAME (6×6 · 11×11 · 16×16)
-       Swipe-to-Select · Pinch-to-Zoom · Pan · True Fullscreen · Portrait & Landscape
+       SCREEN 2: MEOWDOKU PUZZLE GAME (6×6 · 11×11 · 16×16)
        ====================================================================== -->
   <section id="screen-game" class="screen">
     <div id="game-env-backdrop" class="screen-env-layer"></div>
 
     <div class="game-shell">
-      <!-- Top HUD with Prominent Fullscreen Button Top-Right -->
       <header class="game-hud">
         <button type="button" class="btn-back btn-compact" data-back-menu>← Menü</button>
 
@@ -97,27 +101,26 @@
             <span class="fish-count-value">30</span>
           </div>
           <button type="button" id="btn-puzzle-help" class="btn-icon-round" title="Meowdoku Regeln">?</button>
-          <button type="button" id="btn-fullscreen" class="btn-icon-round btn-fullscreen-toggle btn-fs-highlight" title="Vollbild" aria-label="Vollbild umschalten">⛶</button>
+          <button type="button" id="btn-fullscreen" class="btn-icon-round btn-fullscreen-toggle btn-fs-highlight" title="Vollbild" aria-label="Vollbild umschalten"></button>
         </div>
       </header>
 
-      <!-- Side/Top Panel (stacks cleanly on Portrait, sits right of Board on Landscape!) -->
       <div class="game-panel-meta">
         <div class="target-task-bar">
           <button type="button" id="btn-pulse-target" class="target-cat-chip" title="Anklicken, um die Ziel-Farbe hervorzuheben!">
             <div id="hud-target-cat" class="target-cat-mini"></div>
             <div class="target-cat-text">
-              <small>Suchziel:</small>
+              <small>Suchziel</small>
               <strong id="hud-target-name">Mochi (Orange Tabby)</strong>
-              <span id="hud-target-color" class="target-color-pill">Farbe: Rosa</span>
+              <span id="hud-target-color" class="target-color-pill">Farbe: Sakura</span>
             </div>
           </button>
 
           <div class="hud-progress-box">
             <div class="hud-metrics-inline">
-              <span class="hud-metric-mini">🐱 <strong id="hud-cat-progress">0 / 6</strong></span>
-              <span class="hud-metric-mini">⭐ <strong id="hud-score">0</strong></span>
-              <span class="hud-metric-mini">⏱ <strong id="hud-timer">0:00</strong></span>
+              <span class="hud-metric-mini"><span data-icon="catFace" data-icon-class="hud-m-ico"></span><strong id="hud-cat-progress">0 / 6</strong></span>
+              <span class="hud-metric-mini"><span data-icon="star" data-icon-class="hud-m-ico"></span><strong id="hud-score">0</strong></span>
+              <span class="hud-metric-mini"><span data-icon="clock" data-icon-class="hud-m-ico"></span><strong id="hud-timer">0:00</strong></span>
             </div>
             <div class="hud-progress-track">
               <div id="hud-progress-fill" class="hud-progress-fill" style="width:0%"></div>
@@ -126,19 +129,19 @@
         </div>
 
         <div id="puzzle-radar-status" class="puzzle-radar-status">
-          🐾 Wische für X · Doppeltippe für Katze!
+          Wische für X · Doppeltippe zum Aufdecken!
         </div>
       </div>
 
-      <!-- INTERACTIVE ZOOMABLE & PANNABLE WOODEN BOARD -->
+      <!-- Tactile Hand-Crafted Wooden Puzzle Board -->
       <div class="puzzle-stage">
         <div id="puzzle-board-frame" class="meowdoku-wood-frame">
           <div class="board-frame-top">
             <div id="board-peek-left" class="board-peek-cat"></div>
             <div class="board-size-plaque">
-              <span>🐾</span>
+              <span data-icon="paw" data-icon-class="plaque-paw-ico"></span>
               <span id="board-size-plaque">6 × 6</span>
-              <span>🐾</span>
+              <span data-icon="paw" data-icon-class="plaque-paw-ico"></span>
             </div>
             <div id="board-peek-right" class="board-peek-cat"></div>
           </div>
@@ -151,17 +154,17 @@
         </div>
       </div>
 
-      <!-- Controls, Zoom/Pan Bar & 5 Environments -->
       <div class="game-panel-controls">
         <div class="puzzle-toolbar">
-          <button type="button" id="btn-input-mode" class="btn-tool-chip">✏️ Wischen = X · 2× = Katze</button>
-          <button type="button" id="btn-pan-mode" class="btn-tool-chip" title="Vergrößertes Spielfeld mit 1 Finger verschieben" disabled>✋ Schieben</button>
-          <button type="button" id="btn-auto-x" class="btn-tool-chip active-pill">✖️ Auto-X: AN</button>
-          <button type="button" id="btn-puzzle-hint" class="btn-tool-pill">✨ Hinweis</button>
-          <button type="button" id="btn-puzzle-restart" class="btn-icon-round" title="Neue Runde">↻</button>
+          <button type="button" id="btn-input-mode" class="btn-tool-chip"></button>
+          <button type="button" id="btn-pan-mode" class="btn-tool-chip" title="Vergrößertes Spielfeld mit 1 Finger verschieben" disabled>
+            <span data-icon="pan" data-icon-class="tool-ico"></span><span>Schieben</span>
+          </button>
+          <button type="button" id="btn-auto-x" class="btn-tool-chip active-pill"><span>Auto-X: AN</span></button>
+          <button type="button" id="btn-puzzle-hint" class="btn-tool-pill"></button>
+          <button type="button" id="btn-puzzle-restart" class="btn-icon-round" title="Neue Runde" data-icon="restart" data-icon-class="fs-ico"></button>
         </div>
 
-        <!-- Zoom Controls (Complements 2-Finger Pinch-to-Zoom!) -->
         <div class="zoom-controls-row">
           <div class="zoom-pill-group" aria-label="Spielfeld-Zoom">
             <button type="button" id="btn-zoom-out" class="zoom-btn" title="Verkleinern">−</button>
@@ -175,7 +178,7 @@
   </section>
 
   <!-- ======================================================================
-       SCREEN 3: MY CAT — VIRTUAL PET ROOM (Mobile-Fixed, Zero Clipping!)
+       SCREEN 3: MY CAT — LIVING VIRTUAL PET SCENE
        ====================================================================== -->
   <section id="screen-room" class="screen">
     <div class="room-shell">
@@ -188,22 +191,35 @@
         </div>
       </header>
 
-      <div class="needs-dashboard">
-        <div class="need-bar-card">
-          <div class="need-label"><span>🍗 Hunger</span><strong id="need-hunger-val">82%</strong></div>
-          <div class="need-track"><div id="need-hunger-fill" class="need-fill fill-hunger" style="width:82%"></div></div>
+      <!-- Compact Tactile Game-Style Need Gauges (Not clunky dashboard cards!) -->
+      <div class="needs-hud-ribbon">
+        <div class="need-gauge">
+          <span class="need-ico" data-icon="hunger" data-icon-class="gauge-svg"></span>
+          <div class="need-gauge-body">
+            <div class="need-label"><span>Hunger</span><strong id="need-hunger-val">82%</strong></div>
+            <div class="need-track"><div id="need-hunger-fill" class="need-fill fill-hunger" style="width:82%"></div></div>
+          </div>
         </div>
-        <div class="need-bar-card">
-          <div class="need-label"><span>⚡ Energie</span><strong id="need-energy-val">86%</strong></div>
-          <div class="need-track"><div id="need-energy-fill" class="need-fill fill-energy" style="width:86%"></div></div>
+        <div class="need-gauge">
+          <span class="need-ico" data-icon="energy" data-icon-class="gauge-svg"></span>
+          <div class="need-gauge-body">
+            <div class="need-label"><span>Energie</span><strong id="need-energy-val">86%</strong></div>
+            <div class="need-track"><div id="need-energy-fill" class="need-fill fill-energy" style="width:86%"></div></div>
+          </div>
         </div>
-        <div class="need-bar-card">
-          <div class="need-label"><span>💖 Glück</span><strong id="need-happiness-val">85%</strong></div>
-          <div class="need-track"><div id="need-happiness-fill" class="need-fill fill-happiness" style="width:85%"></div></div>
+        <div class="need-gauge">
+          <span class="need-ico" data-icon="heart" data-icon-class="gauge-svg"></span>
+          <div class="need-gauge-body">
+            <div class="need-label"><span>Glück</span><strong id="need-happiness-val">85%</strong></div>
+            <div class="need-track"><div id="need-happiness-fill" class="need-fill fill-happiness" style="width:85%"></div></div>
+          </div>
         </div>
-        <div class="need-bar-card">
-          <div class="need-label"><span>✨ Sauberkeit</span><strong id="need-cleanliness-val">90%</strong></div>
-          <div class="need-track"><div id="need-cleanliness-fill" class="need-fill fill-clean" style="width:90%"></div></div>
+        <div class="need-gauge">
+          <span class="need-ico" data-icon="groom" data-icon-class="gauge-svg"></span>
+          <div class="need-gauge-body">
+            <div class="need-label"><span>Pflege</span><strong id="need-cleanliness-val">90%</strong></div>
+            <div class="need-track"><div id="need-cleanliness-fill" class="need-fill fill-clean" style="width:90%"></div></div>
+          </div>
         </div>
       </div>
 
@@ -213,65 +229,89 @@
 
       <div id="room-food-tray" class="room-food-tray">
         <div class="food-tray-header">
-          <span>🍽️ Wähle Futter für deine Katze:</span>
+          <span>Futter-Korb</span>
           <button type="button" id="btn-room-shop-food" class="btn-mini-link">+ Futter kaufen</button>
         </div>
         <div id="room-food-list" class="room-food-list"></div>
       </div>
 
+      <!-- Tactile Hand-Illustrated Care Medallions -->
       <div class="room-care-dock">
-        <button type="button" id="btn-care-feed" class="care-btn care-feed"><span>🍽️</span><small>Füttern</small></button>
-        <button type="button" id="btn-care-play" class="care-btn care-play"><span>🧶</span><small>Spielen</small></button>
-        <button type="button" id="btn-care-sleep" class="care-btn care-sleep"><span>😴</span><small>Schlafen</small></button>
-        <button type="button" id="btn-care-pet" class="care-btn care-pet"><span>💖</span><small>Streicheln</small></button>
-        <button type="button" id="btn-care-groom" class="care-btn care-groom"><span>🫧</span><small>Pflegen</small></button>
+        <button type="button" id="btn-care-feed" class="care-btn care-feed">
+          <span class="care-ico" data-icon="feed" data-icon-class="care-svg"></span><small>Füttern</small>
+        </button>
+        <button type="button" id="btn-care-play" class="care-btn care-play">
+          <span class="care-ico" data-icon="play" data-icon-class="care-svg"></span><small>Spielen</small>
+        </button>
+        <button type="button" id="btn-care-sleep" class="care-btn care-sleep">
+          <span class="care-ico" data-icon="sleep" data-icon-class="care-svg"></span><small>Schlafen</small>
+        </button>
+        <button type="button" id="btn-care-pet" class="care-btn care-pet">
+          <span class="care-ico" data-icon="heart" data-icon-class="care-svg"></span><small>Streicheln</small>
+        </button>
+        <button type="button" id="btn-care-groom" class="care-btn care-groom">
+          <span class="care-ico" data-icon="groom" data-icon-class="care-svg"></span><small>Pflegen</small>
+        </button>
       </div>
 
       <div class="room-quick-links">
-        <button type="button" id="btn-room-wardrobe" class="btn-mini-pill">🎀 Accessoires anziehen</button>
-        <button type="button" id="btn-room-decor" class="btn-mini-pill">🏠 Zimmer dekorieren</button>
+        <button type="button" id="btn-room-wardrobe" class="btn-mini-pill">
+          <span data-icon="ribbon" data-icon-class="tool-ico"></span><span>Accessoires anziehen</span>
+        </button>
+        <button type="button" id="btn-room-decor" class="btn-mini-pill">
+          <span data-icon="home" data-icon-class="tool-ico"></span><span>Zimmer dekorieren</span>
+        </button>
       </div>
     </div>
   </section>
 
   <!-- ======================================================================
-       SCREEN 4: CAT COLLECTION
+       SCREEN 4: ILLUSTRATED CAT JOURNAL ("MEIN KATZENBUCH")
        ====================================================================== -->
-  <section id="screen-collection" class="screen">
-    <div class="subscreen-shell">
+  <section id="screen-collection" class="screen screen-journal">
+    <div class="subscreen-shell journal-book-shell">
       <header class="subscreen-header">
         <button type="button" class="btn-back btn-compact" data-back-menu>← Menü</button>
-        <h2>Katzensammlung</h2>
+        <h2>Mein Katzenbuch</h2>
         <div class="fish-pill pill-compact">
           <span class="fish-badge-icon"></span>
           <span class="fish-count-value">30</span>
         </div>
       </header>
-      <div id="collection-summary" class="collection-summary">1 / 12 Katzen freigeschaltet</div>
-      <div id="collection-grid" class="shop-grid"></div>
+      <div id="collection-summary" class="collection-summary">1 von 12 Katzen gesammelt</div>
+      <div id="collection-grid" class="shop-grid journal-grid"></div>
     </div>
   </section>
 
   <!-- ======================================================================
-       SCREEN 5: SHOP
+       SCREEN 5: KATZEN-BOUTIQUE (Cozy Striped-Awning Market Stall!)
        ====================================================================== -->
-  <section id="screen-shop" class="screen">
-    <div class="subscreen-shell">
+  <section id="screen-shop" class="screen screen-boutique">
+    <div class="boutique-awning" aria-hidden="true"></div>
+    <div class="subscreen-shell boutique-shell">
       <header class="subscreen-header">
         <button type="button" class="btn-back btn-compact" data-back-menu>← Menü</button>
-        <h2>Katzen-Shop</h2>
+        <h2>Katzen-Boutique</h2>
         <div class="fish-pill pill-compact">
           <span class="fish-badge-icon"></span>
           <span class="fish-count-value">30</span>
         </div>
       </header>
       <div class="shop-tabs" role="tablist">
-        <button type="button" class="shop-tab-btn active" data-tab="cats">🐱 Katzen</button>
-        <button type="button" class="shop-tab-btn" data-tab="food">🐟 Futter</button>
-        <button type="button" class="shop-tab-btn" data-tab="accessories">🎀 Accessoires</button>
-        <button type="button" class="shop-tab-btn" data-tab="decor">🏠 Raum-Deko</button>
+        <button type="button" class="shop-tab-btn active" data-tab="cats">
+          <span data-icon="catFace" data-icon-class="tool-ico"></span><span>Katzen</span>
+        </button>
+        <button type="button" class="shop-tab-btn" data-tab="food">
+          <span data-icon="feed" data-icon-class="tool-ico"></span><span>Futter</span>
+        </button>
+        <button type="button" class="shop-tab-btn" data-tab="accessories">
+          <span data-icon="ribbon" data-icon-class="tool-ico"></span><span>Accessoires</span>
+        </button>
+        <button type="button" class="shop-tab-btn" data-tab="decor">
+          <span data-icon="home" data-icon-class="tool-ico"></span><span>Raum-Deko</span>
+        </button>
       </div>
-      <div id="shop-grid" class="shop-grid"></div>
+      <div id="shop-grid" class="shop-grid boutique-grid"></div>
     </div>
   </section>
 
@@ -280,14 +320,14 @@
        ====================================================================== -->
   <div id="modal-victory" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal-card modal-victory-card">
-      <div class="victory-ribbon">🎉 GEWONNEN! 🎉</div>
+      <div class="victory-ribbon">RÄTSEL GELÖST!</div>
       <h2 id="victory-title">Level 1 gelöst!</h2>
       <p id="victory-cat-name" class="victory-sub">Alle Katzen gefunden!</p>
       <div id="victory-cat-stage" class="modal-cat-stage"></div>
       <div id="victory-stats" class="victory-stats"></div>
       <div id="victory-fish-breakdown" class="reward-breakdown"></div>
       <div class="modal-btn-row">
-        <button type="button" id="btn-victory-next" class="btn-kawaii btn-wood-play">NÄCHSTES LEVEL 🐾</button>
+        <button type="button" id="btn-victory-next" class="btn-kawaii btn-wood-play">NÄCHSTES LEVEL</button>
         <button type="button" id="btn-victory-menu" class="btn-kawaii btn-pastel-cream">ZURÜCK ZUM MENÜ</button>
       </div>
     </div>
@@ -295,7 +335,7 @@
 
   <div id="modal-defeat" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal-card">
-      <h2>😿 Oh nein!</h2>
+      <h2>Oh nein!</h2>
       <p id="defeat-msg" class="modal-desc">Alle Versuche aufgebraucht!</p>
       <div id="defeat-cat-stage" class="modal-cat-stage"></div>
       <div class="modal-btn-row">
@@ -307,42 +347,27 @@
 
   <div id="modal-unlock" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal-card modal-unlock-card">
-      <span id="unlock-rarity" class="rarity-badge">Rare</span>
-      <h2>✨ Neue Katze freigeschaltet!</h2>
+      <span id="unlock-rarity" class="rarity-seal">Rare</span>
+      <h2>Neue Katze freigeschaltet!</h2>
       <div id="unlock-cat-stage" class="modal-cat-stage unlock-bounce"></div>
       <h3 id="unlock-cat-name">Shadow – Black Cat</h3>
       <p id="unlock-cat-quote" class="modal-desc"></p>
-      <button type="button" id="btn-unlock-ok" class="btn-kawaii btn-wood-play">Juhu! Weiter 🐾</button>
+      <button type="button" id="btn-unlock-ok" class="btn-kawaii btn-wood-play">Willkommen im Team!</button>
     </div>
   </div>
 
   <div id="modal-settings" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal-card">
-      <h2>⚙️ Einstellungen</h2>
+      <h2>Optionen</h2>
       <div class="settings-list">
-        <label class="setting-row">
-          <span>🔊 Soundeffekte</span>
-          <input type="checkbox" id="set-sfx-toggle" checked />
-        </label>
-        <label class="setting-row">
-          <span>Effekt-Lautstärke</span>
-          <input type="range" id="set-sfx-vol" min="0" max="1" step="0.05" value="0.75" />
-        </label>
-        <label class="setting-row">
-          <span>🎵 Hintergrundmusik</span>
-          <input type="checkbox" id="set-music-toggle" checked />
-        </label>
-        <label class="setting-row">
-          <span>Musik-Lautstärke</span>
-          <input type="range" id="set-music-vol" min="0" max="1" step="0.05" value="0.35" />
-        </label>
-        <label class="setting-row">
-          <span>📳 Vibration (Mobil)</span>
-          <input type="checkbox" id="set-haptics-toggle" checked />
-        </label>
+        <label class="setting-row"><span>Soundeffekte</span><input type="checkbox" id="set-sfx-toggle" checked /></label>
+        <label class="setting-row"><span>Effekt-Lautstärke</span><input type="range" id="set-sfx-vol" min="0" max="1" step="0.05" value="0.75" /></label>
+        <label class="setting-row"><span>Hintergrundmusik</span><input type="checkbox" id="set-music-toggle" checked /></label>
+        <label class="setting-row"><span>Musik-Lautstärke</span><input type="range" id="set-music-vol" min="0" max="1" step="0.05" value="0.35" /></label>
+        <label class="setting-row"><span>Vibration (Mobil)</span><input type="checkbox" id="set-haptics-toggle" checked /></label>
       </div>
       <div class="settings-extra-actions">
-        <button type="button" id="btn-test-meow" class="btn-mini-pill">🐱 Test-Miau</button>
+        <button type="button" id="btn-test-meow" class="btn-mini-pill">Test-Miau</button>
         <button type="button" id="btn-reset-save" class="btn-mini-pill btn-danger-soft">Spielstand zurücksetzen</button>
       </div>
       <button type="button" id="btn-settings-close" class="btn-kawaii btn-pastel-pink">Fertig</button>
@@ -351,20 +376,19 @@
 
   <div id="modal-help" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal-card">
-      <h2>🐾 Meowdoku-Regeln & Steuerung</h2>
+      <h2>So spielst du Meowdoku</h2>
       <ul class="help-list">
         <li><strong>1. Eine Katze pro Farbe:</strong> In jedem farbigen Gebiet versteckt sich genau <strong>eine Katze</strong>.</li>
         <li><strong>2. Eine Katze pro Reihe & Spalte:</strong> In jeder Reihe und Spalte darf genau <strong>eine Katze</strong> sitzen.</li>
         <li><strong>3. Keine Berührung:</strong> Zwei Katzen dürfen sich <strong>niemals berühren</strong> – auch nicht diagonal!</li>
         <li><strong>Finger-Wischen (Swipe):</strong> Ziehe deinen Finger über beliebige Kästchen (horizontal, vertikal oder diagonal), um sofort mehrere <strong>X</strong>-Markierungen zu setzen!</li>
         <li><strong>Katze aufdecken:</strong> <strong>Doppeltippe</strong> auf ein Kästchen (oder schalte unten auf <em>1× = Katze</em>).</li>
-        <li><strong>Zoom & Vollbild:</strong> Vergrößere das Spielfeld mit <strong>2 Fingern (Pinch-Zoom)</strong> oder über <strong>− / +</strong>, verschiebe es mit 2 Fingern oder über <strong>✋ Schieben</strong>, und nutze <strong>⛶</strong> oben rechts für echtes Vollbild!</li>
+        <li><strong>Zoom & Vollbild:</strong> Vergrößere das Spielfeld mit <strong>2 Fingern (Pinch-Zoom)</strong> oder über <strong>− / +</strong>, verschiebe es über <strong>Schieben</strong> und nutze oben rechts den Vollbild-Button!</li>
       </ul>
-      <button type="button" id="btn-help-close" class="btn-kawaii btn-wood-play">Los geht's! 🐾</button>
+      <button type="button" id="btn-help-close" class="btn-kawaii btn-wood-play">Verstanden!</button>
     </div>
   </div>
 
-  <!-- Modular Game Scripts -->
   <script src="js/data.js"></script>
   <script src="js/storage.js"></script>
   <script src="js/audio.js"></script>

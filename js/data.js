@@ -5,24 +5,24 @@
    ========================================================================== */
 
 window.GAME_DATA = {
-  // 16 harmonious Kawaii pastel region colors with crisp contrast borders
+  // 16 curated Japanese Gouache / Watercolor pastel region colors (warm, harmonious, non-neon)
   regionColors: [
-    { id: 0,  name: 'Rosa',        bg: '#FFC2D9', border: '#D96B96', text: '#5A1F38' },
-    { id: 1,  name: 'Himmelblau',  bg: '#B3E0FF', border: '#4E9CD8', text: '#163D5C' },
-    { id: 2,  name: 'Sonnengelb',  bg: '#FFEE9E', border: '#D4A72C', text: '#5A4108' },
-    { id: 3,  name: 'Minzgrün',    bg: '#BDF2C8', border: '#54B36A', text: '#1A4D27' },
-    { id: 4,  name: 'Lavendel',    bg: '#DAC4FF', border: '#8B67D9', text: '#351D66' },
-    { id: 5,  name: 'Pfirsich',    bg: '#FFD0A6', border: '#DE8340', text: '#5E2D0B' },
-    { id: 6,  name: 'Türkis',      bg: '#AEF2EE', border: '#3EA9A4', text: '#134A47' },
-    { id: 7,  name: 'Koralle',     bg: '#FFB8B8', border: '#D96260', text: '#5E1C1B' },
-    { id: 8,  name: 'Zitrone',     bg: '#EBF7A8', border: '#9EB538', text: '#3E4A0B' },
-    { id: 9,  name: 'Flieder',     bg: '#F4C6FF', border: '#B568CC', text: '#4B1D5C' },
-    { id: 10, name: 'Wiesengrün',  bg: '#CBEBA8', border: '#6FA344', text: '#264711' },
-    { id: 11, name: 'Karamell',    bg: '#F8DCAD', border: '#C78E45', text: '#57360D' },
-    { id: 12, name: 'Eisblau',     bg: '#C8D8FF', border: '#6882D9', text: '#1E2E66' },
-    { id: 13, name: 'Zuckerwatte', bg: '#FFD9EC', border: '#CF7BA6', text: '#5C2240' },
-    { id: 14, name: 'Salbei',      bg: '#C0EBD9', border: '#4F9E80', text: '#164A37' },
-    { id: 15, name: 'Aprikose',    bg: '#FFE2C7', border: '#CC8A52', text: '#5C3311' }
+    { id: 0,  name: 'Sakura',      bg: '#F4C5CE', border: '#C27484', text: '#572230' },
+    { id: 1,  name: 'Himmel',      bg: '#BDDDF2', border: '#6193B8', text: '#1C3F59' },
+    { id: 2,  name: 'Honig',       bg: '#F6E1A4', border: '#C29A42', text: '#573F0E' },
+    { id: 3,  name: 'Salbei',      bg: '#C2DFC2', border: '#639666', text: '#204524' },
+    { id: 4,  name: 'Lavendel',    bg: '#D4C8EB', border: '#8271B0', text: '#352659' },
+    { id: 5,  name: 'Aprikose',    bg: '#F5CEAE', border: '#C7814E', text: '#5C2F10' },
+    { id: 6,  name: 'Lagune',      bg: '#B8E3DF', border: '#549E98', text: '#164744' },
+    { id: 7,  name: 'Koralle',     bg: '#F2BEB6', border: '#BF6F63', text: '#59231C' },
+    { id: 8,  name: 'Matcha',      bg: '#DCE8B0', border: '#8CA14B', text: '#384512' },
+    { id: 9,  name: 'Malve',       bg: '#E8C5E2', border: '#A86C9E', text: '#4C2045' },
+    { id: 10, name: 'Wiese',       bg: '#CBE2B4', border: '#759B50', text: '#294213' },
+    { id: 11, name: 'Karamell',    bg: '#EDD5B2', border: '#B38950', text: '#523814' },
+    { id: 12, name: 'Nebelblau',   bg: '#C7D3EE', border: '#6B7EB0', text: '#212E57' },
+    { id: 13, name: 'Blüte',       bg: '#F7D4E2', border: '#BF7896', text: '#59243B' },
+    { id: 14, name: 'Eukalyptus',  bg: '#C2E2D4', border: '#5A997E', text: '#194534' },
+    { id: 15, name: 'Pfirsich',    bg: '#F5DAC4', border: '#BD8860', text: '#573318' }
   ],
 
   // 5 illustrated switchable game environments

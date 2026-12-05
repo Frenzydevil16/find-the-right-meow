@@ -787,10 +787,11 @@ window.GamePuzzle = (function () {
   function updateEnvButtons() {
     const bar = document.getElementById('env-switcher-bar');
     if (!bar || !current) return;
+    const envIcons = { spring: 'envSpring', night: 'envNight', japan: 'envJapan', catpark: 'envPark', winter: 'envWinter' };
     if (!bar.dataset.built) {
       bar.innerHTML = window.GAME_DATA.environments.map(e => `
         <button type="button" class="env-chip" data-env-id="${e.id}" title="${e.name}: ${e.desc}">
-          <span>${e.icon}</span><span class="env-chip-label">${e.name.split(' ')[0]}</span>
+          ${window.GameSprites.icon(envIcons[e.id] || 'envSpring', 'env-ico')}<span class="env-chip-label">${e.name.split(' ')[0]}</span>
         </button>
       `).join('');
       bar.querySelectorAll('.env-chip').forEach(btn => {
@@ -808,7 +809,7 @@ window.GamePuzzle = (function () {
     if (!el || !current) return;
     let html = '';
     for (let i = 0; i < current.maxLives; i++) {
-      html += `<span class="heart-pip ${i < current.lives ? 'alive' : 'lost'}">❤️</span>`;
+      html += `<span class="heart-pip ${i < current.lives ? 'alive' : 'lost'}">${window.GameSprites.icon(i < current.lives ? 'heart' : 'heartEmpty', 'heart-svg')}</span>`;
     }
     el.innerHTML = html;
   }
@@ -856,9 +857,10 @@ window.GamePuzzle = (function () {
   function updateHintButton() {
     const btn = document.getElementById('btn-puzzle-hint');
     if (!btn || !current) return;
+    const ico = window.GameSprites.icon('hint', 'tool-ico');
     btn.innerHTML = current.freeHintsLeft > 0
-      ? `✨ Hinweis <span class="hint-cost">Gratis</span>`
-      : `✨ Hinweis <span class="hint-cost">5 🐟</span>`;
+      ? `${ico}<span>Hinweis</span><span class="hint-cost">Gratis</span>`
+      : `${ico}<span>Hinweis</span><span class="hint-cost">5</span>`;
   }
 
   function updateModeToggleUI() {
@@ -866,13 +868,14 @@ window.GamePuzzle = (function () {
     const autoBtn = document.getElementById('btn-auto-x');
     const grid = document.getElementById('puzzle-grid');
     if (modeBtn) {
-      modeBtn.textContent = (inputMode === 'direct' || (inputMode === 'pan' && prevNonPanMode === 'direct'))
-        ? '🐾 1× = Katze'
-        : '✏️ Wischen = X · 2× = Katze';
+      const isDirect = (inputMode === 'direct' || (inputMode === 'pan' && prevNonPanMode === 'direct'));
+      modeBtn.innerHTML = isDirect
+        ? `${window.GameSprites.icon('paw', 'tool-ico')}<span>1× = Katze</span>`
+        : `${window.GameSprites.icon('swipe', 'tool-ico')}<span>Wischen = X · 2× = Katze</span>`;
       modeBtn.classList.toggle('mode-direct', inputMode === 'direct');
     }
     if (autoBtn) {
-      autoBtn.textContent = autoXEnabled ? '✖️ Auto-X: AN' : '✖️ Auto-X: AUS';
+      autoBtn.innerHTML = `<span>Auto-X: ${autoXEnabled ? 'AN' : 'AUS'}</span>`;
       autoBtn.classList.toggle('active-pill', autoXEnabled);
     }
     if (grid) {

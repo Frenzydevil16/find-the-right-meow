@@ -10,6 +10,7 @@ window.GameMain = (function () {
 
   function init() {
     window.GameStorage.load();
+    hydrateStaticIcons();
     renderMenuBackdrop();
     renderMenuCatCast();
     renderMenuDifficultySelector();
@@ -17,6 +18,7 @@ window.GameMain = (function () {
     renderMenuProgress();
     bindGlobalEvents();
     syncSettingsUI();
+    syncFullscreenUI();
     showScreen('menu');
 
     const unlockOnce = () => {
@@ -24,6 +26,15 @@ window.GameMain = (function () {
       window.removeEventListener('pointerdown', unlockOnce);
     };
     window.addEventListener('pointerdown', unlockOnce, { passive: true });
+  }
+
+  // Hydrate all [data-icon] slots in index.html with our bespoke hand-inked SVG game icons!
+  function hydrateStaticIcons() {
+    document.querySelectorAll('[data-icon]').forEach(el => {
+      const name = el.dataset.icon;
+      const cls = el.dataset.iconClass || 'ui-ico';
+      el.innerHTML = window.GameSprites.icon(name, cls);
+    });
   }
 
   function bindGlobalEvents() {
@@ -339,21 +350,20 @@ window.GameMain = (function () {
       const active = selectedDiffId === d.id;
       const lvl = state.levels[d.id] || 1;
       const best = state.stats.bestTime[d.id];
-      const bestStr = best !== null ? ` · ⏱ ${window.GamePuzzle.formatTime(best)}` : '';
+      const bestStr = best !== null ? ` · ${window.GamePuzzle.formatTime(best)}` : '';
       return `
         <button type="button"
-                class="menu-diff-pill ${active ? 'selected' : ''}"
+                class="menu-diff-pill diff-ribbon-${d.id} ${active ? 'selected' : ''}"
                 data-select-diff="${d.id}"
                 role="radio"
-                aria-checked="${active}"
-                style="background:${d.pillGrad}">
-          <span class="diff-pill-paw">🐾</span>
+                aria-checked="${active}">
+          <span class="diff-pill-paw">${window.GameSprites.icon('paw', 'ribbon-paw-ico')}</span>
           <span class="diff-pill-text">
             <strong>${d.name} <small>${d.gridSize} × ${d.gridSize}</small></strong>
-            <span class="diff-pill-sub">Level ${lvl} · +${d.baseReward} 🐟${bestStr}</span>
+            <span class="diff-pill-sub">Level ${lvl} · +${d.baseReward} ${window.GameSprites.renderFishIconSVG('inline-fish-ico')}${bestStr}</span>
           </span>
           <span class="diff-pill-cat">
-            ${window.GameSprites.renderCatSVG(d.iconCat, { mood: active ? 'happy' : 'idle' })}
+            ${window.GameSprites.renderCatSVG(d.iconCat, { mood: active ? 'happy' : 'idle', inTile: true })}
           </span>
         </button>
       `;
@@ -388,8 +398,8 @@ window.GameMain = (function () {
     const el = document.getElementById('menu-stats-strip');
     if (!el) return;
     el.innerHTML = `
-      <span>🏆 ${state.stats.totalWins} Siege</span>
-      <span>🐱 ${state.unlockedCats.length}/${window.GAME_DATA.cats.length} Katzen</span>
+      <span class="stat-badge-inline">${window.GameSprites.icon('trophy', 'stat-ico')} ${state.stats.totalWins}</span>
+      <span class="stat-badge-inline">${window.GameSprites.icon('catFace', 'stat-ico')} ${state.unlockedCats.length}/${window.GAME_DATA.cats.length}</span>
     `;
   }
 
@@ -409,7 +419,7 @@ window.GameMain = (function () {
     }
     const active = isFullscreenActive();
     document.querySelectorAll('.btn-fullscreen-toggle').forEach(btn => {
-      btn.textContent = active ? '✕' : '⛶';
+      btn.innerHTML = window.GameSprites.icon(active ? 'exitFullscreen' : 'fullscreen', 'fs-ico');
       btn.title = active ? 'Vollbild verlassen' : 'Vollbild aktivieren';
       btn.classList.toggle('is-fs-active', active);
     });
