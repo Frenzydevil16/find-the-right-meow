@@ -2,7 +2,12 @@
 <html lang="de">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Find the Right Meow" />
+  <meta name="theme-color" content="#FFB7D5" />
   <title>Find the Right Meow – Meowdoku Katzen-Rätselspiel</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -17,41 +22,41 @@
   <div id="toast-notification" class="toast-notification" role="status" aria-live="polite"></div>
 
   <!-- ======================================================================
-       SCREEN 1: REDESIGNED COHESIVE KAWAII START SCREEN
-       Matches the Meowdoku boards directly: 3 Difficulties + Big Play + Cats!
+       SCREEN 1: COHESIVE KAWAII START SCREEN
        ====================================================================== -->
   <section id="screen-menu" class="screen active">
     <div id="menu-env-backdrop" class="screen-env-layer"></div>
 
     <div class="menu-container">
-      <!-- Top Bar: Progress & Fish Currency -->
       <header class="menu-top-bar">
         <div class="menu-stats-strip" id="menu-stats-strip"></div>
-        <div class="fish-pill" title="Deine Fische">
-          <span class="fish-badge-icon"></span>
-          <span class="fish-count-value">30</span>
+        <div class="menu-top-right">
+          <div class="fish-pill pill-compact" title="Deine Fische">
+            <span class="fish-badge-icon"></span>
+            <span class="fish-count-value">30</span>
+          </div>
+          <button type="button" class="btn-icon-round btn-fullscreen-toggle" title="Vollbild umschalten" aria-label="Vollbild umschalten">⛶</button>
         </div>
       </header>
 
-      <!-- Wooden Title Banner with Peeking Cat -->
       <div class="menu-hero">
         <img src="assets/title-banner.png" alt="Find the Right Meow" class="title-banner-img" />
       </div>
 
-      <!-- Animated Cat Cast Strip (Shows multiple cute cats + active cat!) -->
+      <!-- Animated Cat Cast Strip (strictly contained inside box on all phones!) -->
       <div class="menu-cat-cast" id="menu-cat-cast" title="Tippe eine Katze an!"></div>
 
-      <!-- Direct 3-Difficulty Selector right on the Start Screen -->
+      <!-- Direct 3-Difficulty Selector -->
       <div class="menu-difficulty-selector" id="menu-difficulty-selector" role="radiogroup" aria-label="Schwierigkeitsgrad"></div>
 
-      <!-- Prominent Big Wooden/Golden PLAY Button -->
+      <!-- Prominent Big PLAY Button -->
       <button type="button" id="btn-menu-play" class="btn-kawaii btn-wood-play">
         <span class="btn-ico">🐾</span>
         <span class="btn-label" id="btn-menu-play-label">PLAY · LEICHT (6×6)</span>
         <span class="btn-ico">🐾</span>
       </button>
 
-      <!-- Secondary Feature Dock (MY CAT, COLLECTION, SHOP, SETTINGS) -->
+      <!-- Secondary Feature Dock -->
       <nav class="menu-secondary-nav" aria-label="Weitere Bereiche">
         <button type="button" id="btn-menu-mycat" class="btn-kawaii btn-pastel-pink">
           <span>🏠</span><span>MY CAT</span>
@@ -70,15 +75,14 @@
   </section>
 
   <!-- ======================================================================
-       SCREEN 2: MAIN MEOWDOKU PUZZLE GAME (6x6 · 11x11 · 16x16)
-       5 Illustrated Switchable Environments + Colored-Region Logic Board
+       SCREEN 2: MAIN MEOWDOKU PUZZLE GAME (6×6 · 11×11 · 16×16)
+       Swipe-to-Select · Pinch-to-Zoom · Pan · True Fullscreen · Portrait & Landscape
        ====================================================================== -->
   <section id="screen-game" class="screen">
-    <!-- Full-viewport illustrated environment backdrop (never blocks clicks!) -->
     <div id="game-env-backdrop" class="screen-env-layer"></div>
 
     <div class="game-shell">
-      <!-- Top HUD -->
+      <!-- Top HUD with Prominent Fullscreen Button Top-Right -->
       <header class="game-hud">
         <button type="button" class="btn-back btn-compact" data-back-menu>← Menü</button>
 
@@ -93,41 +97,42 @@
             <span class="fish-count-value">30</span>
           </div>
           <button type="button" id="btn-puzzle-help" class="btn-icon-round" title="Meowdoku Regeln">?</button>
+          <button type="button" id="btn-fullscreen" class="btn-icon-round btn-fullscreen-toggle btn-fs-highlight" title="Vollbild" aria-label="Vollbild umschalten">⛶</button>
         </div>
       </header>
 
-      <!-- Target Cat & Progress Bar Card -->
-      <div class="target-task-bar">
-        <button type="button" id="btn-pulse-target" class="target-cat-chip" title="Anklicken, um die Ziel-Farbe hervorzuheben!">
-          <div id="hud-target-cat" class="target-cat-mini"></div>
-          <div class="target-cat-text">
-            <small>Aktuelles Suchziel:</small>
-            <strong id="hud-target-name">Mochi (Orange Tabby)</strong>
-            <span id="hud-target-color" class="target-color-pill">Farbe: Rosa</span>
-          </div>
-        </button>
+      <!-- Side/Top Panel (stacks cleanly on Portrait, sits right of Board on Landscape!) -->
+      <div class="game-panel-meta">
+        <div class="target-task-bar">
+          <button type="button" id="btn-pulse-target" class="target-cat-chip" title="Anklicken, um die Ziel-Farbe hervorzuheben!">
+            <div id="hud-target-cat" class="target-cat-mini"></div>
+            <div class="target-cat-text">
+              <small>Suchziel:</small>
+              <strong id="hud-target-name">Mochi (Orange Tabby)</strong>
+              <span id="hud-target-color" class="target-color-pill">Farbe: Rosa</span>
+            </div>
+          </button>
 
-        <div class="hud-progress-box">
-          <div class="hud-metrics-inline">
-            <span class="hud-metric-mini">🐱 <strong id="hud-cat-progress">1 / 6 Katzen</strong></span>
-            <span class="hud-metric-mini">⭐ <strong id="hud-score">0</strong></span>
-            <span class="hud-metric-mini">⏱ <strong id="hud-timer">0:00</strong></span>
+          <div class="hud-progress-box">
+            <div class="hud-metrics-inline">
+              <span class="hud-metric-mini">🐱 <strong id="hud-cat-progress">0 / 6</strong></span>
+              <span class="hud-metric-mini">⭐ <strong id="hud-score">0</strong></span>
+              <span class="hud-metric-mini">⏱ <strong id="hud-timer">0:00</strong></span>
+            </div>
+            <div class="hud-progress-track">
+              <div id="hud-progress-fill" class="hud-progress-fill" style="width:0%"></div>
+            </div>
           </div>
-          <div class="hud-progress-track">
-            <div id="hud-progress-fill" class="hud-progress-fill" style="width:16%"></div>
-          </div>
+        </div>
+
+        <div id="puzzle-radar-status" class="puzzle-radar-status">
+          🐾 Wische für X · Doppeltippe für Katze!
         </div>
       </div>
 
-      <!-- Status / Feedback Banner -->
-      <div id="puzzle-radar-status" class="puzzle-radar-status">
-        🐾 Finde alle Katzen! 1 pro Farbe, Reihe & Spalte – keine Berührung!
-      </div>
-
-      <!-- COZY WOODEN KAWAII BOARD FRAME WITH EXACT SQUARE COLORED-REGION GRID -->
+      <!-- INTERACTIVE ZOOMABLE & PANNABLE WOODEN BOARD -->
       <div class="puzzle-stage">
         <div id="puzzle-board-frame" class="meowdoku-wood-frame">
-          <!-- Peeking cats & wooden size plaque on top of the board -->
           <div class="board-frame-top">
             <div id="board-peek-left" class="board-peek-cat"></div>
             <div class="board-size-plaque">
@@ -138,35 +143,46 @@
             <div id="board-peek-right" class="board-peek-cat"></div>
           </div>
 
-          <!-- Mathematically Exact Square N×N Colored-Region Grid -->
-          <div class="meowdoku-grid-well">
-            <div id="puzzle-grid" class="meowdoku-grid" role="grid" aria-label="Find the Right Meow Spielfeld"></div>
+          <div id="puzzle-grid-well" class="meowdoku-grid-well">
+            <div id="puzzle-zoom-stage" class="meowdoku-zoom-stage">
+              <div id="puzzle-grid" class="meowdoku-grid" role="grid" aria-label="Find the Right Meow Spielfeld"></div>
+            </div>
           </div>
         </div>
       </div>
 
-      <!-- Board Action Controls (Mode Toggle, Auto-X, Hint, Restart) -->
-      <div class="puzzle-toolbar">
-        <button type="button" id="btn-input-mode" class="btn-tool-chip">🎮 1× = X · 2× = Katze</button>
-        <button type="button" id="btn-auto-x" class="btn-tool-chip active-pill">✖️ Auto-X: AN</button>
-        <button type="button" id="btn-puzzle-hint" class="btn-tool-pill">✨ Hinweis</button>
-        <button type="button" id="btn-puzzle-restart" class="btn-icon-round" title="Neue Runde">↻</button>
-      </div>
+      <!-- Controls, Zoom/Pan Bar & 5 Environments -->
+      <div class="game-panel-controls">
+        <div class="puzzle-toolbar">
+          <button type="button" id="btn-input-mode" class="btn-tool-chip">✏️ Wischen = X · 2× = Katze</button>
+          <button type="button" id="btn-pan-mode" class="btn-tool-chip" title="Vergrößertes Spielfeld mit 1 Finger verschieben" disabled>✋ Schieben</button>
+          <button type="button" id="btn-auto-x" class="btn-tool-chip active-pill">✖️ Auto-X: AN</button>
+          <button type="button" id="btn-puzzle-hint" class="btn-tool-pill">✨ Hinweis</button>
+          <button type="button" id="btn-puzzle-restart" class="btn-icon-round" title="Neue Runde">↻</button>
+        </div>
 
-      <!-- 5 Switchable Illustrated Environments Strip -->
-      <div id="env-switcher-bar" class="env-switcher-bar" aria-label="Spielumgebung wechseln"></div>
+        <!-- Zoom Controls (Complements 2-Finger Pinch-to-Zoom!) -->
+        <div class="zoom-controls-row">
+          <div class="zoom-pill-group" aria-label="Spielfeld-Zoom">
+            <button type="button" id="btn-zoom-out" class="zoom-btn" title="Verkleinern">−</button>
+            <button type="button" id="btn-zoom-reset" class="zoom-val-btn" title="Zoom zurücksetzen"><span id="zoom-level-label">100%</span></button>
+            <button type="button" id="btn-zoom-in" class="zoom-btn" title="Vergrößern">+</button>
+          </div>
+          <div id="env-switcher-bar" class="env-switcher-bar" aria-label="Spielumgebung wechseln"></div>
+        </div>
+      </div>
     </div>
   </section>
 
   <!-- ======================================================================
-       SCREEN 3: MY CAT — VIRTUAL PET ROOM (Pou-Style Interactive Room)
+       SCREEN 3: MY CAT — VIRTUAL PET ROOM (Mobile-Fixed, Zero Clipping!)
        ====================================================================== -->
   <section id="screen-room" class="screen">
     <div class="room-shell">
       <header class="subscreen-header">
-        <button type="button" class="btn-back" data-back-menu>← Menü</button>
+        <button type="button" class="btn-back btn-compact" data-back-menu>← Menü</button>
         <h2 id="room-cat-name">Mochi · Orange Tabby</h2>
-        <div class="fish-pill">
+        <div class="fish-pill pill-compact">
           <span class="fish-badge-icon"></span>
           <span class="fish-count-value">30</span>
         </div>
@@ -224,9 +240,9 @@
   <section id="screen-collection" class="screen">
     <div class="subscreen-shell">
       <header class="subscreen-header">
-        <button type="button" class="btn-back" data-back-menu>← Menü</button>
+        <button type="button" class="btn-back btn-compact" data-back-menu>← Menü</button>
         <h2>Katzensammlung</h2>
-        <div class="fish-pill">
+        <div class="fish-pill pill-compact">
           <span class="fish-badge-icon"></span>
           <span class="fish-count-value">30</span>
         </div>
@@ -237,14 +253,14 @@
   </section>
 
   <!-- ======================================================================
-       SCREEN 5: SHOP (Cats · Food · Accessories · Room Decor)
+       SCREEN 5: SHOP
        ====================================================================== -->
   <section id="screen-shop" class="screen">
     <div class="subscreen-shell">
       <header class="subscreen-header">
-        <button type="button" class="btn-back" data-back-menu>← Menü</button>
+        <button type="button" class="btn-back btn-compact" data-back-menu>← Menü</button>
         <h2>Katzen-Shop</h2>
-        <div class="fish-pill">
+        <div class="fish-pill pill-compact">
           <span class="fish-badge-icon"></span>
           <span class="fish-count-value">30</span>
         </div>
@@ -260,7 +276,7 @@
   </section>
 
   <!-- ======================================================================
-       MODALS: VICTORY · DEFEAT · CAT UNLOCK · SETTINGS · MEOWDOKU RULES
+       MODALS
        ====================================================================== -->
   <div id="modal-victory" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal-card modal-victory-card">
@@ -335,13 +351,14 @@
 
   <div id="modal-help" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal-card">
-      <h2>🐾 Meowdoku-Regeln</h2>
+      <h2>🐾 Meowdoku-Regeln & Steuerung</h2>
       <ul class="help-list">
         <li><strong>1. Eine Katze pro Farbe:</strong> In jedem farbigen Gebiet versteckt sich genau <strong>eine Katze</strong>.</li>
-        <li><strong>2. Eine Katze pro Reihe & Spalte:</strong> In jeder horizontalen Reihe und vertikalen Spalte darf genau <strong>eine Katze</strong> sitzen.</li>
+        <li><strong>2. Eine Katze pro Reihe & Spalte:</strong> In jeder Reihe und Spalte darf genau <strong>eine Katze</strong> sitzen.</li>
         <li><strong>3. Keine Berührung:</strong> Zwei Katzen dürfen sich <strong>niemals berühren</strong> – auch nicht diagonal!</li>
-        <li><strong>Steuerung:</strong> <strong>1× Tippen</strong> setzt ein <strong>X</strong> (Ausschlussfeld, kostenlos) · <strong>2× Tippen / Doppelklick</strong> deckt eine Katze auf! (Oder schalte unten auf <em>Direkt-Klick</em> um.)</li>
-        <li><strong>Tipp:</strong> Beginne mit der kleinsten Farbregion – jedes Rätsel hat eine <strong>100 % eindeutige Lösung</strong> ohne Raten!</li>
+        <li><strong>Finger-Wischen (Swipe):</strong> Ziehe deinen Finger über beliebige Kästchen (horizontal, vertikal oder diagonal), um sofort mehrere <strong>X</strong>-Markierungen zu setzen!</li>
+        <li><strong>Katze aufdecken:</strong> <strong>Doppeltippe</strong> auf ein Kästchen (oder schalte unten auf <em>1× = Katze</em>).</li>
+        <li><strong>Zoom & Vollbild:</strong> Vergrößere das Spielfeld mit <strong>2 Fingern (Pinch-Zoom)</strong> oder über <strong>− / +</strong>, verschiebe es mit 2 Fingern oder über <strong>✋ Schieben</strong>, und nutze <strong>⛶</strong> oben rechts für echtes Vollbild!</li>
       </ul>
       <button type="button" id="btn-help-close" class="btn-kawaii btn-wood-play">Los geht's! 🐾</button>
     </div>

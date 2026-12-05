@@ -365,9 +365,10 @@ window.GameSprites = (function () {
     const bellyFill = (cat.pattern === 'solid') ? p.secondary : (cat.pattern === 'siamese' ? '#EFE0CA' : p.secondary);
 
     const moodClass = `cat-svg cat-mood-${mood} cat-anim-${cat.animStyle || 'bounce'}`;
+    const viewBox = options.inTile ? '14 18 172 174' : '0 0 200 200';
 
     return `
-      <svg class="${moodClass}" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-label="${cat.name} (${cat.breed})">
+      <svg class="${moodClass}" viewBox="${viewBox}" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" aria-label="${cat.name} (${cat.breed})">
         <defs>
           ${isGalaxy ? `
             <linearGradient id="${uid}_gal" x1="0%" y1="0%" x2="100%" y2="100%">

@@ -89,9 +89,28 @@ window.GameMain = (function () {
       const nextMode = btn.classList.contains('mode-direct') ? 'meowdoku' : 'direct';
       window.GamePuzzle.setInputMode(nextMode);
     });
+    document.getElementById('btn-pan-mode').addEventListener('click', () => {
+      window.GamePuzzle.togglePanMode();
+    });
     document.getElementById('btn-auto-x').addEventListener('click', () => {
       window.GamePuzzle.toggleAutoX();
     });
+    document.getElementById('btn-zoom-out').addEventListener('click', () => {
+      window.GamePuzzle.adjustZoom(-0.3);
+    });
+    document.getElementById('btn-zoom-in').addEventListener('click', () => {
+      window.GamePuzzle.adjustZoom(0.3);
+    });
+    document.getElementById('btn-zoom-reset').addEventListener('click', () => {
+      window.GamePuzzle.resetZoom();
+    });
+
+    // True Fullscreen API + iOS/Safari Standalone Immersive Mode Fallback
+    document.querySelectorAll('.btn-fullscreen-toggle').forEach(btn => {
+      btn.addEventListener('click', () => toggleFullscreen());
+    });
+    document.addEventListener('fullscreenchange', syncFullscreenUI);
+    document.addEventListener('webkitfullscreenchange', syncFullscreenUI);
 
     // Victory / Defeat modals
     document.getElementById('btn-victory-next').addEventListener('click', () => {
@@ -372,6 +391,86 @@ window.GameMain = (function () {
       <span>🏆 ${state.stats.totalWins} Siege</span>
       <span>🐱 ${state.unlockedCats.length}/${window.GAME_DATA.cats.length} Katzen</span>
     `;
+  }
+
+  function isNativeFullscreen() {
+    return Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+  }
+
+  function isFullscreenActive() {
+    return isNativeFullscreen() || document.body.classList.contains('is-fullscreen-mode');
+  }
+
+  function syncFullscreenUI() {
+    const nativeOn = isNativeFullscreen();
+    if (!nativeOn && document.body.dataset.nativeFs === '1') {
+      document.body.classList.remove('is-fullscreen-mode');
+      document.body.dataset.nativeFs = '0';
+    }
+    const active = isFullscreenActive();
+    document.querySelectorAll('.btn-fullscreen-toggle').forEach(btn => {
+      btn.textContent = active ? '✕' : '⛶';
+      btn.title = active ? 'Vollbild verlassen' : 'Vollbild aktivieren';
+      btn.classList.toggle('is-fs-active', active);
+    });
+    setTimeout(() => {
+      if (window.GamePuzzle && window.GamePuzzle.getCurrent()) {
+        window.GamePuzzle.setZoom(1.0, true);
+      }
+    }, 120);
+  }
+
+  function toggleFullscreen() {
+    window.GameAudio.unlockAudio();
+    window.GameAudio.playClick();
+
+    const docEl = document.documentElement;
+    const reqFs = docEl.requestFullscreen || docEl.webkitRequestFullscreen || docEl.msRequestFullscreen;
+    const exitFs = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
+
+    if (isFullscreenActive()) {
+      document.body.classList.remove('is-fullscreen-mode');
+      document.body.dataset.nativeFs = '0';
+      if (isNativeFullscreen() && exitFs) {
+        Promise.resolve(exitFs.call(document)).catch(() => {});
+      }
+      syncFullscreenUI();
+      showToast('Vollbild beendet');
+      return;
+    }
+
+    // Activate immersive layout & update button icon (✕) immediately!
+    document.body.classList.add('is-fullscreen-mode');
+    syncFullscreenUI();
+    window.scrollTo(0, 1);
+
+    if (reqFs) {
+      try {
+        const p = reqFs.call(docEl, { navigationUI: 'hide' });
+        if (p && typeof p.then === 'function') {
+          p.then(() => {
+            document.body.dataset.nativeFs = '1';
+            syncFullscreenUI();
+          }).catch(() => {
+            // iOS / restricted iframe fallback: keep standalone immersive fullscreen active!
+            document.body.dataset.nativeFs = '0';
+            syncFullscreenUI();
+            showToast('📱 Vollbild-Modus aktiv! (Für Safari: Teilen → Zum Home-Bildschirm)');
+          });
+        } else {
+          document.body.dataset.nativeFs = '1';
+          syncFullscreenUI();
+        }
+      } catch (_) {
+        document.body.dataset.nativeFs = '0';
+        syncFullscreenUI();
+      }
+    } else {
+      // iOS Safari fallback (standalone immersive mode)
+      document.body.dataset.nativeFs = '0';
+      syncFullscreenUI();
+      showToast('📱 Vollbild-Modus aktiv! (iOS Tipp: Teilen → Zum Home-Bildschirm)');
+    }
   }
 
   function syncSettingsUI() {
