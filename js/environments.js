@@ -24,16 +24,39 @@ window.GameEnvironments = (function () {
     return `<svg viewBox="0 0 24 24" class="env-p-svg"><path d="M5 17 C7 8, 14 5, 19 6 C18 13, 14 18, 5 17 Z" fill="#9BC995" stroke="${O}" stroke-width="1.5"/></svg>`;
   }
 
+  const ENV_IMAGES = {
+    spring:  { src: 'assets/bg-spring.jpg',  particle: 'petal',     dark: false },
+    night:   { src: 'assets/bg-night.jpg',   particle: 'star',      dark: true  },
+    japan:   { src: 'assets/bg-japan.jpg',   particle: 'petal',     dark: false },
+    catpark: { src: 'assets/bg-catpark.jpg', particle: 'butterfly', dark: false },
+    winter:  { src: 'assets/bg-winter.jpg',  particle: 'snow',      dark: false }
+  };
+
+  function renderPhotoEnvironment(envId) {
+    const cfg = ENV_IMAGES[envId] || ENV_IMAGES.spring;
+    const positions = [
+      { left: '8%',  delay: '0s',   dur: '11s' },
+      { left: '26%', delay: '2.5s', dur: '13s' },
+      { left: '54%', delay: '1.2s', dur: '10.5s' },
+      { left: '78%', delay: '3.8s', dur: '12.5s' },
+      { left: '91%', delay: '0.6s', dur: '14s' }
+    ];
+    const particles = positions.map(p =>
+      `<span class="env-particle env-p-${cfg.particle}" style="left:${p.left};animation-delay:${p.delay};animation-duration:${p.dur};">${svgParticle(cfg.particle)}</span>`
+    ).join('');
+
+    return `
+      <div class="env-backdrop env-photo-backdrop ${cfg.dark ? 'env-is-dark' : 'env-is-light'} env-id-${envId}" aria-hidden="true">
+        <img src="${cfg.src}" alt="" class="env-photo-img" />
+        <div class="env-photo-scrim"></div>
+        <div class="env-particles-layer">${particles}</div>
+      </div>
+    `;
+  }
+
   function renderBackdrop(envId) {
-    switch (envId) {
-      case 'title':   return renderTitleWorld();
-      case 'night':   return renderNightGarden();
-      case 'japan':   return renderJapaneseGarden();
-      case 'catpark': return renderCatPark();
-      case 'winter':  return renderWinterLand();
-      case 'spring':
-      default:        return renderSpringGarden();
-    }
+    if (envId === 'title') return renderTitleWorld();
+    return renderPhotoEnvironment(envId);
   }
 
   /* DEDICATED COZY HAND-DRAWN TITLE WORLD: Sunlit Botanical Cat Veranda */

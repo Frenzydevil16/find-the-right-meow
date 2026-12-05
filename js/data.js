@@ -25,13 +25,13 @@ window.GAME_DATA = {
     { id: 15, name: 'Pfirsich',    bg: '#F5DAC4', border: '#BD8860', text: '#573318' }
   ],
 
-  // 5 illustrated switchable game environments
+  // 5 illustrated switchable game environments (powered by custom artwork!)
   environments: [
-    { id: 'spring',  name: 'Frühlingsgarten',    icon: '🌸', desc: 'Blumen, Bäume & Schmetterlinge' },
-    { id: 'night',   name: 'Nachtgarten',        icon: '🌙', desc: 'Sterne, Mond & Laternen' },
-    { id: 'japan',   name: 'Japanischer Garten', icon: '⛩️', desc: 'Kirschblüten & Koiteich' },
-    { id: 'catpark', name: 'Süßer Katzenpark',   icon: '🏡', desc: 'Katzenhäuser & Spielzeug' },
-    { id: 'winter',  name: 'Winterlandschaft',   icon: '❄️', desc: 'Schnee & gemütliche Häuser' }
+    { id: 'spring',  name: 'Frühlingsgarten',    shortName: 'Frühling', icon: '🌸', desc: 'Kirschblüten & Blumenwiese' },
+    { id: 'night',   name: 'Nachtgarten',        shortName: 'Nacht',    icon: '🌙', desc: 'Mond, Sterne & Laternen' },
+    { id: 'japan',   name: 'Japanischer Garten', shortName: 'Japan',    icon: '⛩️', desc: 'Torii, Kirschblüten & Koiteich' },
+    { id: 'catpark', name: 'Katzendorf',         shortName: 'Dorf',     icon: '🏡', desc: 'Pastell-Häuschen & Blumenwege' },
+    { id: 'winter',  name: 'Winterlandschaft',   shortName: 'Winter',   icon: '❄️', desc: 'Schnee, Tannen & Morgensonne' }
   ],
 
   difficulties: {
@@ -47,7 +47,7 @@ window.GAME_DATA = {
       speedBonus: 4,
       speedLimitSec: 55,
       maxLives: 5,
-      starterRevealed: 1,
+      starterRevealed: 0,
       badgeColor: '#7FD677',
       pillGrad: 'linear-gradient(180deg, #B5F0A8 0%, #7FD677 100%)',
       defaultEnv: 'spring',
@@ -65,7 +65,7 @@ window.GAME_DATA = {
       speedBonus: 8,
       speedLimitSec: 135,
       maxLives: 4,
-      starterRevealed: 2,
+      starterRevealed: 0,
       badgeColor: '#FBC25A',
       pillGrad: 'linear-gradient(180deg, #FFE48A 0%, #FBC25A 100%)',
       defaultEnv: 'night',
@@ -83,7 +83,7 @@ window.GAME_DATA = {
       speedBonus: 15,
       speedLimitSec: 210,
       maxLives: 3,
-      starterRevealed: 2,
+      starterRevealed: 0,
       badgeColor: '#C49BFF',
       pillGrad: 'linear-gradient(180deg, #E3CEFF 0%, #C49BFF 100%)',
       defaultEnv: 'japan',
@@ -101,7 +101,7 @@ window.GAME_DATA = {
       speedBonus: 10,
       speedLimitSec: 120,
       maxLives: 4,
-      starterRevealed: 1,
+      starterRevealed: 0,
       badgeColor: '#FF94B2',
       pillGrad: 'linear-gradient(180deg, #FFC0D3 0%, #FF8FB1 100%)',
       defaultEnv: 'catpark',

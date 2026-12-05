@@ -2933,3 +2933,384 @@ button.room-furniture:hover { transform: scale(1.05); }
   .home-action-card { padding: 11px; gap: 8px; }
   .btn-home-play { padding: 10px 14px; }
 }
+
+
+/* ==========================================================================
+   CUSTOM ILLUSTRATED SWITCHABLE BACKGROUNDS · LOGIK-RÄTSEL HEADER · UI POLISH
+   ========================================================================== */
+
+/* Full-bleed custom background artwork with smooth fade & balanced scrim */
+.env-photo-backdrop {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: envBgFadeIn 0.42s ease;
+}
+
+@keyframes envBgFadeIn {
+  from { opacity: 0.35; }
+  to   { opacity: 1; }
+}
+
+.env-photo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  transform: scale(1.02);
+}
+
+.env-photo-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg,
+    rgba(255, 250, 244, 0.28) 0%,
+    rgba(255, 250, 244, 0.14) 50%,
+    rgba(42, 26, 18, 0.24) 100%);
+}
+
+.env-photo-backdrop.env-is-dark .env-photo-scrim {
+  background: linear-gradient(180deg,
+    rgba(16, 14, 38, 0.26) 0%,
+    rgba(16, 14, 38, 0.12) 50%,
+    rgba(12, 10, 30, 0.32) 100%);
+}
+
+/* Crisp LOGIK-RÄTSEL Game Heading */
+.game-main-heading {
+  font-family: 'Fredoka', sans-serif;
+  font-size: 0.96rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #4A2D1E;
+  line-height: 1.05;
+}
+
+.hud-sub-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Clean board plaque without the 2 decorative side cats */
+.board-frame-top-clean {
+  justify-content: center !important;
+  top: -19px !important;
+}
+
+/* Enhanced Tactile Press Feedback Across ALL Interactive Elements */
+.btn-back,
+.btn-icon-round,
+.btn-tool-chip,
+.btn-tool-pill,
+.btn-mini-pill,
+.env-chip,
+.shop-tab-btn,
+.care-btn,
+.zoom-btn,
+.target-cat-chip {
+  transition: transform 0.13s cubic-bezier(0.22, 1.35, 0.5, 1), box-shadow 0.13s ease, background-color 0.16s ease, filter 0.14s ease;
+}
+
+.btn-back:active,
+.btn-icon-round:active,
+.btn-tool-chip:not(:disabled):active,
+.btn-tool-pill:active,
+.btn-mini-pill:active,
+.env-chip:active,
+.shop-tab-btn:active,
+.care-btn:active,
+.zoom-btn:active,
+.target-cat-chip:active {
+  transform: translateY(2px) scale(0.96);
+}
+
+.env-chip.active {
+  background: linear-gradient(180deg, #FFE4EC 0%, #F9C6D6 100%);
+  transform: translateY(-1px);
+}
+
+.game-hud,
+.target-task-bar,
+.puzzle-radar-status,
+.env-switcher-bar {
+  backdrop-filter: blur(8px);
+}
+
+/* ==========================================================================
+   FLAPPY MEOW — STANDALONE CAT MINIGAME (MODES CARD + SCREEN #screen-flappy)
+   ========================================================================== */
+.mode-preview-flappy {
+  position: relative;
+  background: linear-gradient(180deg, #BDE6FF 0%, #EBF6FF 65%, #C8E9B8 100%);
+  overflow: hidden;
+  gap: 18px;
+}
+
+.mp-flappy-post {
+  position: absolute;
+  width: 28px;
+  background: repeating-linear-gradient(-25deg, #DFBA88, #DFBA88 6px, #CCA16A 6px, #CCA16A 10px);
+  border: 2.5px solid #4A2D1E;
+  border-radius: 6px;
+}
+.mp-fp-top { top: -6px; right: 42px; height: 54px; }
+.mp-fp-bot { bottom: -6px; right: 42px; height: 52px; }
+
+.mp-flappy-cat {
+  width: 66px;
+  height: 66px;
+  transform: translateX(-24px) rotate(-8deg);
+  filter: drop-shadow(0 5px 8px rgba(74, 45, 30, 0.2));
+}
+
+.mode-tag-flappy {
+  background: #FFE2EB;
+  color: #8C2748;
+}
+
+.btn-flappy-play {
+  background: linear-gradient(180deg, #FF99B8 0%, #F2648D 100%);
+  color: #FFFFFF;
+  border: 2.5px solid #4A2D1E;
+  box-shadow: 0 4px 0 #4A2D1E, inset 0 2px 0 rgba(255, 255, 255, 0.45);
+}
+
+.btn-flappy-play:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #4A2D1E;
+}
+
+.screen-flappy {
+  background: linear-gradient(180deg, #AEE0FF 0%, #DCEFFF 52%, #FFF3E0 100%);
+}
+
+.flappy-shell {
+  width: 100%;
+  max-width: 480px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: max(10px, env(safe-area-inset-top)) 12px max(14px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.flappy-title-pill {
+  font-family: 'Fredoka', sans-serif;
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: #4A2D1E;
+  letter-spacing: 0.05em;
+}
+
+.flappy-score-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #FFF6CC;
+  border: 2.5px solid #4A2D1E;
+  color: #4A2D1E;
+  font-family: 'Fredoka', sans-serif;
+  font-size: 1rem;
+  box-shadow: 0 3px 0 #4A2D1E;
+}
+
+.flappy-canvas-wrap {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  max-width: 420px;
+  aspect-ratio: 2 / 3;
+  max-height: calc(100dvh - 102px);
+  margin: 0 auto;
+  border-radius: 26px;
+  border: 3.5px solid #4A2D1E;
+  box-shadow: 0 10px 0 #4A2D1E, 0 18px 34px rgba(74, 45, 30, 0.22);
+  overflow: hidden;
+  background: #BFE6FF;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.flappy-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.flappy-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(34, 22, 48, 0.34);
+  backdrop-filter: blur(4px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+  z-index: 5;
+}
+
+.flappy-overlay.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.flappy-card {
+  width: 100%;
+  max-width: 340px;
+  padding: 18px 16px;
+  border-radius: 24px;
+  background: rgba(255, 253, 249, 0.96);
+  border: 3px solid #4A2D1E;
+  box-shadow: 0 8px 0 #4A2D1E;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.flappy-card h2 {
+  margin: 0;
+  font-family: 'Fredoka', sans-serif;
+  font-size: 1.55rem;
+  color: #3D2315;
+}
+
+.flappy-badge {
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: #FFE8A8;
+  border: 2px solid #4A2D1E;
+  color: #4A2D1E;
+  font-size: 0.68rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+}
+
+.flappy-badge-over {
+  background: #FFD4DF;
+  color: #8F1D3A;
+}
+
+.flappy-hint {
+  margin: 0;
+  font-size: 0.84rem;
+  color: #6B4938;
+  line-height: 1.35;
+}
+
+.flappy-cat-picker {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+}
+
+.flappy-cat-opt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 7px 4px;
+  border-radius: 14px;
+  border: 2px solid rgba(74, 45, 30, 0.22);
+  background: #FAF3EB;
+  color: #4A2D1E;
+  cursor: pointer;
+  transition: transform 0.13s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.flappy-cat-opt:active {
+  transform: scale(0.95);
+}
+
+.flappy-cat-opt.selected {
+  background: #FFE8F0;
+  border-color: #4A2D1E;
+  box-shadow: 0 3px 0 #4A2D1E;
+}
+
+.fco-swatch {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 3px solid #4A2D1E;
+  box-shadow: 0 2px 0 rgba(74, 45, 30, 0.25);
+}
+
+.fco-name {
+  font-family: 'Fredoka', sans-serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.fco-sub {
+  font-size: 0.64rem;
+  font-weight: 800;
+  color: #7D5A47;
+}
+
+.flappy-big-btn {
+  width: 100%;
+  margin-top: 2px;
+}
+
+.flappy-medal {
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #FFF2B8 0%, #F7CE68 100%);
+  border: 2px solid #4A2D1E;
+  font-family: 'Fredoka', sans-serif;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #4A2D1E;
+}
+
+.flappy-score-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.flappy-stat-box {
+  padding: 10px;
+  border-radius: 14px;
+  background: #F9F2EA;
+  border: 2px solid rgba(74, 45, 30, 0.2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.flappy-stat-box small {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #7D5A47;
+}
+
+.flappy-stat-box strong {
+  font-family: 'Fredoka', sans-serif;
+  font-size: 1.55rem;
+  color: #3D2315;
+}
+
+.flappy-over-actions {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}

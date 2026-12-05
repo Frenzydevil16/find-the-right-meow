@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=20261205_v6" />
+  <link rel="stylesheet" href="css/style.css?v=20261205_v7" />
 </head>
 <body>
   <canvas id="confetti-canvas" aria-hidden="true"></canvas>
@@ -61,7 +61,7 @@
         <div class="home-sparkle hs-left" aria-hidden="true">✦</div>
         <div class="home-sparkle hs-right" aria-hidden="true">✦</div>
         <div class="home-title-emblem">
-          <span class="home-eyebrow">MEOW-DOKU LOGIK-RÄTSEL</span>
+          <span class="home-eyebrow">LOGIK-RÄTSEL</span>
           <h1 class="home-game-title">
             <span class="title-line-top">Find the</span>
             <span class="title-line-main">Right Meow</span>
@@ -109,7 +109,7 @@
           </button>
           <button type="button" id="btn-menu-modes" class="btn-home-quick quick-watersort">
             <span data-icon="flask" data-icon-class="quick-ico"></span>
-            <span>Water Sort</span>
+            <span>Minispiele</span>
           </button>
         </div>
       </div>
@@ -147,8 +147,11 @@
         <button type="button" class="btn-back btn-compact" data-back-menu>← Menü</button>
 
         <div class="hud-center-group">
-          <span id="hud-level-badge" class="hud-level-badge">LEICHT · Level 1</span>
-          <div id="hud-lives" class="hud-lives" aria-label="Verbleibende Versuche"></div>
+          <span class="game-main-heading">LOGIK-RÄTSEL</span>
+          <div class="hud-sub-row">
+            <span id="hud-level-badge" class="hud-level-badge">LEICHT · Level 1</span>
+            <div id="hud-lives" class="hud-lives" aria-label="Verbleibende Versuche"></div>
+          </div>
         </div>
 
         <div class="hud-right-group">
@@ -196,17 +199,15 @@
         </div>
       </div>
 
-      <!-- Tactile Hand-Crafted Wooden Puzzle Board -->
+      <!-- Tactile Hand-Crafted Wooden Puzzle Board (Clean, no pre-placed decorative cats!) -->
       <div class="puzzle-stage">
         <div id="puzzle-board-frame" class="meowdoku-wood-frame">
-          <div class="board-frame-top">
-            <div id="board-peek-left" class="board-peek-cat"></div>
+          <div class="board-frame-top board-frame-top-clean">
             <div class="board-size-plaque">
               <span data-icon="paw" data-icon-class="plaque-paw-ico"></span>
               <span id="board-size-plaque">6 × 6</span>
               <span data-icon="paw" data-icon-class="plaque-paw-ico"></span>
             </div>
-            <div id="board-peek-right" class="board-peek-cat"></div>
           </div>
 
           <div id="puzzle-grid-well" class="meowdoku-grid-well">
@@ -497,6 +498,24 @@
             </button>
           </div>
         </article>
+
+        <!-- Mode 3: Flappy Meow (Standalone Cat Arcade Minigame) -->
+        <article class="mode-card mode-card-flappy">
+          <div class="mode-preview mode-preview-flappy" aria-hidden="true">
+            <div class="mp-flappy-post mp-fp-top"></div>
+            <div class="mp-flappy-cat" id="mode-preview-flappy-cat"></div>
+            <div class="mp-flappy-post mp-fp-bot"></div>
+          </div>
+          <div class="mode-card-body">
+            <span class="mode-tag mode-tag-flappy">Minispiel · Katzen-Arcade</span>
+            <h3>Flappy Meow</h3>
+            <p>Fliege mit 6 süßen Katzen zwischen Kratzbäumen, Katzenhäusern, Futterdosen und Wollknäueln hindurch!</p>
+            <div class="mode-stats-line" id="mode-stat-flappy">Bestwert: 0 Punkte</div>
+            <button type="button" id="btn-mode-launch-flappy" class="btn-kawaii btn-flappy-play btn-mode-go">
+              Flappy Meow spielen
+            </button>
+          </div>
+        </article>
       </div>
     </div>
   </section>
@@ -548,6 +567,67 @@
         <button type="button" id="btn-ws-new" class="btn-tool-chip" title="Neues Level generieren">
           <span data-icon="flask" data-icon-class="tool-ico"></span><span>Neu</span>
         </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       SCREEN 9: FLAPPY MEOW — STANDALONE CAT MINIGAME
+       ====================================================================== -->
+  <section id="screen-flappy" class="screen screen-flappy">
+    <div class="flappy-shell">
+      <header class="game-hud flappy-hud">
+        <button type="button" id="btn-flappy-back-modes" class="btn-back btn-compact">← Modi</button>
+        <div class="hud-center-group">
+          <span class="flappy-title-pill">FLAPPY MEOW</span>
+          <span class="ws-moves-pill flappy-best-pill">Best: <strong id="flappy-best-live">0</strong></span>
+        </div>
+        <div class="hud-right-group">
+          <div class="flappy-score-pill">
+            <span data-icon="star" data-icon-class="hud-m-ico"></span>
+            <strong id="flappy-score-live">0</strong>
+          </div>
+        </div>
+      </header>
+
+      <div id="flappy-canvas-wrap" class="flappy-canvas-wrap">
+        <canvas id="flappy-canvas" class="flappy-canvas" aria-label="Flappy Meow Spielfeld"></canvas>
+
+        <!-- Start Overlay (Independent Cat Picker & Start Button) -->
+        <div id="flappy-overlay-start" class="flappy-overlay visible">
+          <div class="flappy-card">
+            <span class="flappy-badge">KATZEN-MINISPIEL</span>
+            <h2>Flappy Meow</h2>
+            <p class="flappy-hint">Wähle deine Katze &amp; tippe oder drücke <strong>Leertaste</strong> zum Fliegen!</p>
+            <div id="flappy-cat-picker" class="flappy-cat-picker" role="radiogroup" aria-label="Katze wählen"></div>
+            <button type="button" id="btn-flappy-start" class="btn-kawaii btn-flappy-play flappy-big-btn">
+              FLUG STARTEN
+            </button>
+          </div>
+        </div>
+
+        <!-- Game Over Overlay -->
+        <div id="flappy-overlay-gameover" class="flappy-overlay">
+          <div class="flappy-card">
+            <span class="flappy-badge flappy-badge-over">GAME OVER</span>
+            <h2>Miau! Angestoßen!</h2>
+            <div id="flappy-medal-badge" class="flappy-medal">Bronze-Katze</div>
+            <div class="flappy-score-grid">
+              <div class="flappy-stat-box">
+                <small>Punkte</small>
+                <strong id="flappy-final-score">0</strong>
+              </div>
+              <div class="flappy-stat-box">
+                <small>Highscore</small>
+                <strong id="flappy-final-best">0</strong>
+              </div>
+            </div>
+            <div class="flappy-over-actions">
+              <button type="button" id="btn-flappy-restart" class="btn-kawaii btn-flappy-play">Nochmal spielen</button>
+              <button type="button" id="btn-flappy-pick-cat" class="btn-kawaii btn-pastel-cream">Katze wechseln</button>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -649,16 +729,17 @@
     </div>
   </div>
 
-  <script src="js/data.js?v=20261205_v5"></script>
-  <script src="js/storage.js?v=20261205_v5"></script>
-  <script src="js/audio.js?v=20261205_v5"></script>
-  <script src="js/sprites.js?v=20261205_v5"></script>
-  <script src="js/environments.js?v=20261205_v5"></script>
-  <script src="js/puzzle.js?v=20261205_v5"></script>
-  <script src="js/watersort.js?v=20261205_v5"></script>
-  <script src="js/room.js?v=20261205_v5"></script>
-  <script src="js/shop.js?v=20261205_v5"></script>
-  <script src="js/cafe.js?v=20261205_v5"></script>
-  <script src="js/main.js?v=20261205_v6"></script>
+  <script src="js/data.js?v=20261205_v7"></script>
+  <script src="js/storage.js?v=20261205_v7"></script>
+  <script src="js/audio.js?v=20261205_v7"></script>
+  <script src="js/sprites.js?v=20261205_v7"></script>
+  <script src="js/environments.js?v=20261205_v7"></script>
+  <script src="js/puzzle.js?v=20261205_v7"></script>
+  <script src="js/watersort.js?v=20261205_v7"></script>
+  <script src="js/flappymeow.js?v=20261205_v7"></script>
+  <script src="js/room.js?v=20261205_v7"></script>
+  <script src="js/shop.js?v=20261205_v7"></script>
+  <script src="js/cafe.js?v=20261205_v7"></script>
+  <script src="js/main.js?v=20261205_v7"></script>
 </body>
 </html>

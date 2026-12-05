@@ -76,6 +76,20 @@ window.GameMain = (function () {
       window.GameWaterSort.start();
     });
 
+    document.getElementById('btn-mode-launch-flappy').addEventListener('click', () => {
+      window.GameAudio.unlockAudio();
+      window.GameAudio.playClick();
+      showScreen('flappy');
+      window.GameFlappyMeow.enter();
+    });
+
+    document.getElementById('btn-flappy-back-modes').addEventListener('click', () => {
+      window.GameAudio.playClick();
+      leaveActiveScreen();
+      renderModesStats();
+      showScreen('modes');
+    });
+
     // Water Sort screen controls
     document.getElementById('btn-ws-back-modes').addEventListener('click', () => {
       window.GameAudio.playClick();
@@ -351,12 +365,14 @@ window.GameMain = (function () {
     if (currentScreen === 'room') window.GameRoom.leave();
     if (currentScreen === 'cafe') window.GameCafe.leave();
     if (currentScreen === 'watersort' && window.GameWaterSort) window.GameWaterSort.cleanup();
+    if (currentScreen === 'flappy' && window.GameFlappyMeow) window.GameFlappyMeow.leave();
   }
 
   function renderModesStats() {
     const state = window.GameStorage.get();
     const mdEl = document.getElementById('mode-stat-meowdoku');
     const wsEl = document.getElementById('mode-stat-watersort');
+    const flEl = document.getElementById('mode-stat-flappy');
     if (mdEl) {
       mdEl.textContent = `Gelöste Level: ${state.stats.totalWins || 0} · Easy Lv.${state.levels.easy || 1}`;
     }
@@ -364,10 +380,19 @@ window.GameMain = (function () {
       const ws = state.waterSort || { completed: 0, levels: { easy: 1 } };
       wsEl.textContent = `Gelöste Level: ${ws.completed || 0} · Leicht Lv.${(ws.levels && ws.levels.easy) || 1}`;
     }
-    // Render cute Puma cat icon inside the Meowdoku mini preview cells
+    if (flEl) {
+      let best = 0;
+      try { best = parseInt(localStorage.getItem('flappyMeow_best_v1'), 10) || 0; } catch (_) {}
+      flEl.textContent = `Bestwert: ${best} Punkt${best === 1 ? '' : 'e'}`;
+    }
+    // Render cute Puma cat icon inside the Meowdoku & Flappy Meow mini preview slots
     document.querySelectorAll('.mode-preview-meowdoku .mp-cat').forEach(cell => {
       cell.innerHTML = window.GameSprites.renderCatSVG(state.activeCat || 'shadow', { mood: 'happy', inTile: true });
     });
+    const flappyCatSlot = document.getElementById('mode-preview-flappy-cat');
+    if (flappyCatSlot) {
+      flappyCatSlot.innerHTML = window.GameSprites.renderCatSVG('shadow', { mood: 'happy', inTile: true });
+    }
   }
 
   function showScreen(name) {

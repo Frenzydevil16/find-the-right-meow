@@ -388,7 +388,7 @@ window.GamePuzzle = (function () {
   function generateUniqueMeowdoku(N, starterCount = 0) {
     const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
 
-    for (let attempt = 0; attempt < 26; attempt++) {
+    for (let attempt = 0; attempt < 36; attempt++) {
       const solCol = generateValidCatPlacement(N);
       const reg = buildContiguousRegions(N, solCol);
       const intendedSet = new Set();
@@ -399,8 +399,8 @@ window.GamePuzzle = (function () {
         : [];
       const prePlaced = starterRows.map(r => [r, solCol[r]]);
 
-      for (let repair = 0; repair < 24; repair++) {
-        const res = solveMeowdoku(N, reg, 2, N >= 16 ? 2400 : 1800, prePlaced);
+      for (let repair = 0; repair < 28; repair++) {
+        const res = solveMeowdoku(N, reg, 2, N >= 10 ? 2400 : 1800, prePlaced);
         if (!res.aborted && res.solutions.length === 1) {
           return { solCol, reg, starterRows, unique: true };
         }
@@ -788,17 +788,12 @@ window.GamePuzzle = (function () {
     document.getElementById('hud-score').textContent = current.score;
     document.getElementById('board-size-plaque').textContent = `${current.N} × ${current.N}`;
 
-    const peekLeft = document.getElementById('board-peek-left');
-    const peekRight = document.getElementById('board-peek-right');
-    if (peekLeft) peekLeft.innerHTML = window.GameSprites.renderCatSVG(current.regions[0].cat.id, { mood: 'happy' });
-    if (peekRight) peekRight.innerHTML = window.GameSprites.renderCatSVG(current.regions[1 % current.N].cat.id, { mood: 'idle' });
-
     updateLivesHUD();
     updateTargetBar();
     updateHintButton();
     updateModeToggleUI();
     updateZoomUI();
-    updateStatusBanner(`🐾 Wische für X · Doppeltippe für Katze! (1 pro Farbe, Reihe & Spalte)`);
+    updateStatusBanner('Wische für X · Doppeltippe zum Aufdecken einer Katze');
 
     const grid = document.getElementById('puzzle-grid');
     grid.className = `meowdoku-grid grid-size-${current.N}`;
@@ -844,7 +839,7 @@ window.GamePuzzle = (function () {
     if (!bar.dataset.built) {
       bar.innerHTML = window.GAME_DATA.environments.map(e => `
         <button type="button" class="env-chip" data-env-id="${e.id}" title="${e.name}: ${e.desc}">
-          ${window.GameSprites.icon(envIcons[e.id] || 'envSpring', 'env-ico')}<span class="env-chip-label">${e.name.split(' ')[0]}</span>
+          ${window.GameSprites.icon(envIcons[e.id] || 'envSpring', 'env-ico')}<span class="env-chip-label">${e.shortName || e.name.split(' ')[0]}</span>
         </button>
       `).join('');
       bar.querySelectorAll('.env-chip').forEach(btn => {
@@ -881,15 +876,15 @@ window.GamePuzzle = (function () {
     const reg = current.regions[current.targetRegionId];
     if (reg && !reg.found) {
       if (targetMini) targetMini.innerHTML = window.GameSprites.renderCatSVG(reg.cat.id, { mood: 'happy', inTile: true });
-      if (targetName) targetName.textContent = `${reg.cat.name} (${reg.cat.breed})`;
+      if (targetName) targetName.textContent = reg.cat.name;
       if (targetColorPill) {
-        targetColorPill.textContent = `Farbe: ${reg.color.name}`;
+        targetColorPill.textContent = `Region: ${reg.color.name}`;
         targetColorPill.style.background = reg.color.bg;
         targetColorPill.style.borderColor = reg.color.border;
         targetColorPill.style.color = reg.color.text;
       }
     } else if (targetName) {
-      targetName.textContent = 'Alle Katzen gefunden! 🎉';
+      targetName.textContent = 'Alle Katzen gefunden!';
     }
   }
 
