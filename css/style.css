@@ -1348,3 +1348,143 @@ button.room-furniture:hover { transform: scale(1.05); }
 .cafe-upg-card.owned { background: #E9F6E8; }
 .upg-info p { margin: 2px 0 0; font-size: 0.76rem; color: var(--ink-soft); }
 .cafe-upg-card .btn-card { width: auto; min-width: 96px; }
+
+
+/* ==========================================================================
+   V5 NONOGRAM LOGIC BOARD — CALM PALETTE, ROW/COL CLUES & ELEGANT X-MARKS
+   ========================================================================== */
+.nonogram-layout {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  --clue-w: 22%;
+  --clue-h: 22%;
+  grid-template-columns: var(--clue-w) 1fr;
+  grid-template-rows: var(--clue-h) 1fr;
+  background: #EFE7D8;
+}
+
+.nonogram-layout.ng-size-6  { --clue-w: 20%; --clue-h: 20%; }
+.nonogram-layout.ng-size-11 { --clue-w: 23%; --clue-h: 23%; }
+.nonogram-layout.ng-size-13 { --clue-w: 24%; --clue-h: 24%; }
+
+.ng-corner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #E8DEC9;
+  border-right: 2px solid rgba(62, 39, 26, 0.35);
+  border-bottom: 2px solid rgba(62, 39, 26, 0.35);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(0.65rem, 2.2vw, 0.85rem);
+  color: var(--ink-soft);
+}
+
+.ng-col-clues {
+  display: grid;
+  background: #F4EDE0;
+  border-bottom: 2px solid rgba(62, 39, 26, 0.38);
+}
+
+.ng-row-clues {
+  display: grid;
+  background: #F4EDE0;
+  border-right: 2px solid rgba(62, 39, 26, 0.38);
+}
+
+.ng-clue-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--ink);
+  transition: background-color 0.2s ease, opacity 0.2s ease;
+  overflow: hidden;
+  line-height: 1.05;
+}
+
+.ng-col-cell {
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 2px 1px 3px;
+  gap: 1px;
+  border-right: 1px solid rgba(62, 39, 26, 0.12);
+}
+
+.ng-row-cell {
+  flex-direction: row;
+  justify-content: flex-end;
+  padding: 1px 5px 1px 2px;
+  gap: 4px;
+  border-bottom: 1px solid rgba(62, 39, 26, 0.12);
+}
+
+.ng-size-6  .ng-clue-cell { font-size: clamp(0.76rem, 2.5vw, 1.02rem); }
+.ng-size-11 .ng-clue-cell { font-size: clamp(0.56rem, 1.7vw, 0.78rem); gap: 2.5px; }
+.ng-size-13 .ng-clue-cell { font-size: clamp(0.50rem, 1.45vw, 0.70rem); gap: 2px; }
+
+/* Subtle orientation highlight on hover & calm sage tint when row/col is solved */
+.ng-clue-cell.clue-active { background: #EFE3C6; }
+.ng-clue-cell.clue-solved {
+  background: #DFE8DC;
+  color: #546F56;
+  opacity: 0.68;
+}
+
+/* Calm, understated Nonogram tiles (NO loud rainbow blocks!) */
+.nonogram-grid {
+  background: #D6CBB8;
+}
+
+.ng-tile {
+  background-color: #FAF6EE !important;
+  background-image: none !important;
+  border: 1px solid rgba(62, 39, 26, 0.14) !important;
+  box-shadow: none !important;
+}
+
+.ng-tile.ng-tint {
+  background-color: #F4EFE4 !important;
+}
+
+/* Subtle 3x3 (6x6) and 5x5 (11x11, 13x13) visual orientation gridlines */
+.ng-tile.sep-r { border-right: 2px solid rgba(62, 39, 26, 0.36) !important; }
+.ng-tile.sep-b { border-bottom: 2px solid rgba(62, 39, 26, 0.36) !important; }
+
+.ng-tile:not(:disabled):hover {
+  background-color: #F3EAD7 !important;
+  box-shadow: inset 0 0 0 1.5px rgba(62, 39, 26, 0.28) !important;
+}
+
+/* Subtle, calm highlight on revealed cat tiles */
+.ng-tile.has-cat {
+  background-color: #EAEFE5 !important;
+  box-shadow: inset 0 0 0 1px rgba(99, 154, 103, 0.28) !important;
+}
+
+/* Smaller, sleeker, calmer X-marks */
+.ng-tile.marked-x .tile-x-svg {
+  width: 44%;
+  height: 44%;
+  opacity: 0.85;
+}
+.ng-tile.auto-x .tile-x-svg {
+  width: 34%;
+  height: 34%;
+  opacity: 0.38;
+}
+
+.ng-tile.tile-hint-glow {
+  background-color: #F8EBC6 !important;
+  box-shadow: inset 0 0 0 2.5px #D4A13B !important;
+}
+
+.ng-tile.tile-wrong-flash {
+  animation: ngWrongFlash 0.42s ease;
+}
+@keyframes ngWrongFlash {
+  0%, 100% { background-color: #FAF6EE; }
+  35%      { background-color: #F0C4CC; }
+}

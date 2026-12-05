@@ -648,13 +648,11 @@ window.GameSprites = (function () {
     </svg>`;
   }
 
-  // Organic hand-drawn watercolor brush X-mark!
+  // Subtle, refined hand-drawn X-mark (smaller & calmer for Nonogram clarity!)
   function renderXMarkSVG() {
     return `<svg viewBox="0 0 48 48" class="tile-x-svg" aria-hidden="true">
-      <path d="M12 13 Q24 23 36 36" stroke="${INK}" stroke-width="7.8" stroke-linecap="round" fill="none"/>
-      <path d="M36 12 Q23 24 12 36" stroke="${INK}" stroke-width="7.8" stroke-linecap="round" fill="none"/>
-      <path d="M12 13 Q24 23 36 36" stroke="#E86B7D" stroke-width="4.6" stroke-linecap="round" fill="none"/>
-      <path d="M36 12 Q23 24 12 36" stroke="#E86B7D" stroke-width="4.6" stroke-linecap="round" fill="none"/>
+      <path d="M14 14 L34 34" stroke="#B56A74" stroke-width="4.4" stroke-linecap="round" fill="none"/>
+      <path d="M34 14 L14 34" stroke="#B56A74" stroke-width="4.4" stroke-linecap="round" fill="none"/>
     </svg>`;
   }
 
