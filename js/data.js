@@ -57,13 +57,13 @@ window.GAME_DATA = {
       id: 'medium',
       name: 'MITTEL',
       shortName: 'Mittel',
-      subtitle: '11 × 11 · 121 Felder',
-      gridSize: 11,
-      totalTiles: 121,
+      subtitle: '10 × 10 · 100 Felder',
+      gridSize: 10,
+      totalTiles: 100,
       baseReward: 25,
       perfectBonus: 12,
       speedBonus: 8,
-      speedLimitSec: 150,
+      speedLimitSec: 135,
       maxLives: 4,
       starterRevealed: 0,
       badgeColor: '#FBC25A',
@@ -363,5 +363,23 @@ window.GAME_DATA = {
     { id: 'catslots_6',  name: '6 Katzenplätze',        cost: 115, desc: 'Bis zu 6 Katzen dürfen im Café toben!',             type: 'catSlots', value: 6, req: 'catslots_4' },
     { id: 'play_area',   name: 'Katzen-Spielbereich',   cost: 70,  desc: 'Großer Kletterpark im Café (+25 % Trinkgeld)!',     type: 'playArea', value: true },
     { id: 'vip_decor',   name: 'Blumen- & Lichterdeko', cost: 85,  desc: 'Pflanzen, Lichterketten & +30 % Café-Beliebtheit!', type: 'decor', value: true }
-  ]
+  ],
+
+  // Water Sort Minigame Colors & Difficulty Tiers
+  waterSortColors: [
+    { id: 'red',    name: 'Rot',    hex: '#EA5B6A', top: '#F6838F' },
+    { id: 'blue',   name: 'Blau',   hex: '#4A9BE8', top: '#78BAFA' },
+    { id: 'green',  name: 'Grün',   hex: '#57BC73', top: '#82D69A' },
+    { id: 'yellow', name: 'Gelb',   hex: '#F2C94C', top: '#FBE07D' },
+    { id: 'orange', name: 'Orange', hex: '#F08C42', top: '#F8AE72' },
+    { id: 'purple', name: 'Lila',   hex: '#9B6EE8', top: '#BB98F7' },
+    { id: 'pink',   name: 'Rosa',   hex: '#F075B8', top: '#F8A0D0' },
+    { id: 'cyan',   name: 'Türkis', hex: '#3EC4C9', top: '#72DFE3' }
+  ],
+
+  waterSortDifficulties: {
+    easy:   { id: 'easy',   name: 'LEICHT',  minColors: 3, maxColors: 4, emptyTubes: 2, reward: 10, desc: '3–4 Farben · 2 leere Gläser' },
+    medium: { id: 'medium', name: 'MITTEL',  minColors: 5, maxColors: 6, emptyTubes: 2, reward: 20, desc: '5–6 Farben · 2 leere Gläser' },
+    hard:   { id: 'hard',   name: 'SCHWER',  minColors: 7, maxColors: 8, emptyTubes: 2, reward: 35, desc: '7–8 Farben · 2 leere Gläser' }
+  }
 };

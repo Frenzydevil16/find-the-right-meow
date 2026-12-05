@@ -97,6 +97,14 @@ window.GameStorage = (function () {
         medium: 1,
         hard: 1
       },
+      // Water Sort Minigame Progress (unified save!)
+      waterSort: {
+        levels: { easy: 1, medium: 1, hard: 1 },
+        completed: 0,
+        highestLevel: 1,
+        bestMoves: { easy: null, medium: null, hard: null },
+        achievements: []
+      },
       stats: {
         totalWins: 0,
         totalPlayed: 0,

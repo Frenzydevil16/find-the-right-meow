@@ -52,11 +52,17 @@
       <div class="menu-difficulty-selector" id="menu-difficulty-selector" role="radiogroup" aria-label="Schwierigkeitsgrad"></div>
 
       <!-- Prominent Tactile Carved-Wood PLAY Plaque -->
-      <button type="button" id="btn-menu-play" class="btn-kawaii btn-wood-play">
-        <span data-icon="paw" data-icon-class="play-paw-ico"></span>
-        <span class="btn-label" id="btn-menu-play-label">PLAY · LEICHT (6×6)</span>
-        <span data-icon="paw" data-icon-class="play-paw-ico"></span>
-      </button>
+      <div class="menu-play-row">
+        <button type="button" id="btn-menu-play" class="btn-kawaii btn-wood-play">
+          <span data-icon="paw" data-icon-class="play-paw-ico"></span>
+          <span class="btn-label" id="btn-menu-play-label">PLAY · LEICHT (6×6)</span>
+          <span data-icon="paw" data-icon-class="play-paw-ico"></span>
+        </button>
+        <button type="button" id="btn-menu-modes" class="btn-kawaii btn-modes-pill" title="Alle Spielmodi & Minispiele">
+          <span data-icon="flask" data-icon-class="modes-pill-ico"></span>
+          <span>SPIELMODI &amp; WATER SORT</span>
+        </button>
+      </div>
 
       <!-- 5 Hand-Illustrated Wooden/Pastel Medallion Game Buttons -->
       <nav class="menu-secondary-nav menu-nav-five" aria-label="Spielbereiche">
@@ -134,6 +140,13 @@
 
         <div id="puzzle-radar-status" class="puzzle-radar-status">
           Wische für X · Doppeltippe zum Aufdecken!
+        </div>
+
+        <!-- 3 Golden Meowdoku Rule Pills (Highlight on rule violation!) -->
+        <div class="meowdoku-rules-bar" aria-label="Meowdoku Regeln">
+          <span class="rule-pill" data-rule="color">1 Katze pro Farbe</span>
+          <span class="rule-pill" data-rule="rowcol">1 pro Reihe &amp; Spalte</span>
+          <span class="rule-pill" data-rule="touch">Keine Berührung</span>
         </div>
       </div>
 
@@ -372,6 +385,141 @@
     </div>
   </section>
 
+  <!-- ======================================================================
+       SCREEN 7: SPIELMODI & MINISPIELE
+       ====================================================================== -->
+  <section id="screen-modes" class="screen screen-modes">
+    <div class="subscreen-shell modes-shell">
+      <header class="subscreen-header">
+        <button type="button" class="btn-back btn-compact" data-back-menu>← Menü</button>
+        <h2>Spielmodi</h2>
+        <div class="fish-pill pill-compact">
+          <span class="fish-badge-icon"></span>
+          <span class="fish-count-value">30</span>
+        </div>
+      </header>
+
+      <p class="modes-intro">Wähle dein Lieblingsrätsel und verdiene Fische für deine Katzen!</p>
+
+      <div class="modes-grid">
+        <!-- Mode 1: Find the Right Meow (Meowdoku) -->
+        <article class="mode-card mode-card-meowdoku">
+          <div class="mode-preview mode-preview-meowdoku" aria-hidden="true">
+            <span class="mp-cell" style="background:#F7B4C4">×</span>
+            <span class="mp-cell mp-cat" style="background:#A4D8B8"></span>
+            <span class="mp-cell" style="background:#FCE29A">×</span>
+            <span class="mp-cell" style="background:#A6C9F7">×</span>
+            <span class="mp-cell" style="background:#FCE29A">×</span>
+            <span class="mp-cell mp-cat" style="background:#D0B8F5"></span>
+            <span class="mp-cell mp-cat" style="background:#A6C9F7"></span>
+            <span class="mp-cell" style="background:#F9C49B">×</span>
+            <span class="mp-cell" style="background:#D0B8F5">×</span>
+          </div>
+          <div class="mode-card-body">
+            <span class="mode-tag">Hauptspiel · Meowdoku</span>
+            <h3>Find the Right Meow</h3>
+            <p>Finde 1 Katze pro Farbregion, Reihe &amp; Spalte – ohne Berührung. Logisch lösbar in 6×6, 10×10 &amp; 13×13!</p>
+            <div class="mode-stats-line" id="mode-stat-meowdoku">Gelöste Level: 0</div>
+            <button type="button" id="btn-mode-launch-meowdoku" class="btn-kawaii btn-wood-play btn-mode-go">
+              Meowdoku spielen
+            </button>
+          </div>
+        </article>
+
+        <!-- Mode 2: Water Sort Puzzle -->
+        <article class="mode-card mode-card-watersort">
+          <div class="mode-preview mode-preview-watersort" aria-hidden="true">
+            <div class="mp-tube">
+              <span style="background:#FF4D6D"></span>
+              <span style="background:#3B9EFF"></span>
+              <span style="background:#FFCE2B"></span>
+            </div>
+            <div class="mp-tube">
+              <span style="background:#34D375"></span>
+              <span style="background:#FF4D6D"></span>
+              <span style="background:#3B9EFF"></span>
+            </div>
+            <div class="mp-tube mp-tube-empty"></div>
+          </div>
+          <div class="mode-card-body">
+            <span class="mode-tag mode-tag-ws">Minispiel · Farben-Sortieren</span>
+            <h3>Water Sort</h3>
+            <p>Gieße bunte Flüssigkeiten in Glasröhrchen, bis jede Farbe sauber sortiert ist. Unendliche lösbare Level!</p>
+            <div class="mode-stats-line" id="mode-stat-watersort">Gelöste Level: 0</div>
+            <button type="button" id="btn-mode-launch-watersort" class="btn-kawaii btn-ws-play btn-mode-go">
+              Water Sort spielen
+            </button>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       SCREEN 8: WATER SORT PUZZLE MINIGAME
+       ====================================================================== -->
+  <section id="screen-watersort" class="screen screen-watersort">
+    <div class="ws-shell">
+      <header class="game-hud ws-hud">
+        <button type="button" id="btn-ws-back-modes" class="btn-back btn-compact">← Modi</button>
+        <div class="hud-center-group">
+          <span id="ws-level-badge" class="hud-level-badge">LEICHT · Level 1</span>
+          <span class="ws-moves-pill">Züge: <strong id="ws-moves-count">0</strong></span>
+        </div>
+        <div class="hud-right-group">
+          <div class="fish-pill pill-compact">
+            <span class="fish-badge-icon"></span>
+            <span class="fish-count-value">30</span>
+          </div>
+          <button type="button" class="btn-icon-round btn-fullscreen-toggle" title="Vollbild" aria-label="Vollbild umschalten"></button>
+        </div>
+      </header>
+
+      <div class="ws-diff-tabs" role="tablist" aria-label="Water Sort Schwierigkeit">
+        <button type="button" class="ws-diff-tab active" data-ws-diff="easy" role="tab" aria-selected="true">Leicht</button>
+        <button type="button" class="ws-diff-tab" data-ws-diff="medium" role="tab" aria-selected="false">Mittel</button>
+        <button type="button" class="ws-diff-tab" data-ws-diff="hard" role="tab" aria-selected="false">Schwer</button>
+      </div>
+
+      <div id="ws-status-bar" class="puzzle-radar-status ws-status-bar">
+        Wähle ein Röhrchen und gieße gleiche Farben zusammen!
+      </div>
+
+      <div class="ws-stage-wrap">
+        <div id="ws-tubes-stage" class="ws-tubes-stage" aria-label="Water Sort Glasröhrchen"></div>
+      </div>
+
+      <div class="ws-toolbar">
+        <button type="button" id="btn-ws-undo" class="btn-tool-chip" disabled>
+          <span data-icon="undo" data-icon-class="tool-ico"></span><span>Rückgängig</span>
+        </button>
+        <button type="button" id="btn-ws-reset" class="btn-tool-chip">
+          <span data-icon="restart" data-icon-class="tool-ico"></span><span>Neustart</span>
+        </button>
+        <button type="button" id="btn-ws-hint" class="btn-tool-pill">
+          <span data-icon="bulb" data-icon-class="tool-ico"></span><span>Hinweis</span>
+        </button>
+        <button type="button" id="btn-ws-new" class="btn-tool-chip" title="Neues Level generieren">
+          <span data-icon="flask" data-icon-class="tool-ico"></span><span>Neu</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Water Sort Victory Modal -->
+  <div id="modal-ws-victory" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card modal-victory-card">
+      <div class="victory-ribbon">SORTIERT!</div>
+      <h2 id="ws-victory-title">Level 1 gelöst!</h2>
+      <p id="ws-victory-sub" class="victory-sub">Alle Farben sind perfekt sortiert!</p>
+      <div id="ws-victory-stats" class="reward-breakdown"></div>
+      <div class="modal-btn-row">
+        <button type="button" id="btn-ws-victory-next" class="btn-kawaii btn-ws-play">NÄCHSTES LEVEL</button>
+        <button type="button" id="btn-ws-victory-modes" class="btn-kawaii btn-pastel-cream">SPIELMODI</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Café End-of-Day Summary Modal -->
   <div id="modal-cafe-summary" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal-card">
@@ -443,13 +591,13 @@
 
   <div id="modal-help" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal-card">
-      <h2>So funktioniert das Logik-Rätsel</h2>
+      <h2>So funktioniert Meowdoku</h2>
       <ul class="help-list">
-        <li><strong>Reihen- & Spaltenzahlen:</strong> Die Zahlen links und oben zeigen die zusammenhängenden Katzen-Gruppen in jeder Reihe und Spalte (z. B. <strong>2 1</strong> = erst 2 Katzen direkt nebeneinander, dann mind. 1 leeres Feld, dann 1 Katze; <strong>0</strong> = keine Katze).</li>
-        <li><strong>Kombinieren ohne Raten:</strong> Jedes Rätsel ist zu 100 % rein logisch lösbar – kombiniere Reihen- und Spaltenhinweise und schließe unmögliche Felder mit <strong>X</strong> aus.</li>
+        <li><strong>1 Katze pro Farbe:</strong> In jeder zusammenhängenden Farbregion versteckt sich genau <strong>eine</strong> Katze.</li>
+        <li><strong>1 Katze pro Reihe &amp; Spalte:</strong> Jede waagerechte Reihe und jede senkrechte Spalte enthält genau <strong>eine</strong> Katze.</li>
+        <li><strong>Keine Berührung:</strong> Katzen dürfen sich niemals berühren – weder waagerecht, senkrecht noch <strong>diagonal</strong>!</li>
         <li><strong>Finger-Wischen (Swipe):</strong> Ziehe auf einem <strong>leeren Feld</strong> los, um mehrere <strong>X</strong> zu setzen – ziehe auf einem <strong>X-Feld</strong> los, um mehrere X wieder zu entfernen!</li>
         <li><strong>Katze aufdecken:</strong> <strong>Doppeltippe</strong> auf ein Feld (oder schalte unten auf <em>1× = Katze</em>).</li>
-        <li><strong>Gelöste Linien:</strong> Sobald alle Katzen einer Reihe oder Spalte gefunden sind, färbt sich ihre Zahlenleiste dezent grünlich.</li>
       </ul>
       <button type="button" id="btn-help-close" class="btn-kawaii btn-wood-play">Verstanden!</button>
     </div>
@@ -461,6 +609,7 @@
   <script src="js/sprites.js"></script>
   <script src="js/environments.js"></script>
   <script src="js/puzzle.js"></script>
+  <script src="js/watersort.js"></script>
   <script src="js/room.js"></script>
   <script src="js/shop.js"></script>
   <script src="js/cafe.js"></script>

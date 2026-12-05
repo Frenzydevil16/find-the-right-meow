@@ -61,9 +61,10 @@ window.GameAudio = (function () {
     osc.stop(now + duration + 0.02);
   }
 
-  // Cute Kawaii button click
+  // Cute Kawaii button click + subtle haptic feedback
   function playClick() {
     playTone({ freq: 620, endFreq: 880, type: 'triangle', duration: 0.07, vol: 0.22 });
+    haptic('click');
   }
 
   // Soft wooden pop for X-marking
@@ -305,11 +306,32 @@ window.GameAudio = (function () {
     if (getSettings().musicEnabled) startMusic();
   }
 
-  function vibrate(pattern = 25) {
+  // Stronger, distinct Haptic Feedback Manager (with anti-overlap protection)
+  let lastHapticAt = 0;
+  const HAPTIC_PATTERNS = {
+    click:    20,                       // Subtle tactile button press
+    xMark:    38,                       // Clear crisp X-mark tap
+    wrong:    [75, 45, 95],             // Noticeable double-buzz on wrong tile / mistake
+    catFound: [45, 30, 68],             // Pleasant positive confirmation on correct cat spot
+    lineDone: [55, 35, 85, 35, 60],     // Stronger milestone pulse (row/region/tube completed)
+    levelWin: [80, 45, 105, 45, 145]    // Multi-stage celebratory victory pattern
+  };
+
+  function vibrate(pattern = 38) {
     const s = getSettings();
-    if (s.hapticsEnabled && navigator.vibrate) {
-      try { navigator.vibrate(pattern); } catch (_) {}
-    }
+    if (!s.hapticsEnabled || !navigator.vibrate) return;
+    const now = Date.now();
+    if (now - lastHapticAt < 35) return; // Prevent overlapping vibration spam
+    lastHapticAt = now;
+    try {
+      navigator.vibrate(0); // Cancel any stale vibration cleanly
+      navigator.vibrate(pattern);
+    } catch (_) {}
+  }
+
+  function haptic(type = 'click') {
+    const pat = HAPTIC_PATTERNS[type];
+    if (pat !== undefined) vibrate(pat);
   }
 
   return {
@@ -317,6 +339,7 @@ window.GameAudio = (function () {
     startMusic,
     stopMusic,
     vibrate,
+    haptic,
     playClick,
     playMarkX,
     playReveal,

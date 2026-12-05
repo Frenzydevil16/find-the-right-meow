@@ -55,7 +55,9 @@ window.GameSprites = (function () {
       edit: `<path d="M4.5 19.5l3.6-.8L18.4 8.4a1.8 1.8 0 0 0-2.6-2.6L5.5 16.1l-1 3.4Z" fill="#F4C752" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/><path d="M14.2 7.2l2.6 2.6" stroke="${INK}" stroke-width="1.7"/>`,
       cake: `<path d="M4.5 13h15v6.5a1.5 1.5 0 0 1-1.5 1.5H6a1.5 1.5 0 0 1-1.5-1.5V13Z" fill="#F6DFA4" stroke="${INK}" stroke-width="1.8"/><path d="M4.5 13c0-2.5 3-4.5 7.5-4.5s7.5 2 7.5 4.5H4.5Z" fill="#F2A5BD" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="7.2" r="2.2" fill="#E35D74" stroke="${INK}" stroke-width="1.5"/>`,
       wand: `<path d="M4.5 19.5L15 9" stroke="#B87942" stroke-width="2.4" stroke-linecap="round"/><path d="M15 9c2.5-3.5 5.5-4.5 5.5-1.5S17.5 11.5 15 9Z" fill="#F29CB4" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/>`,
-      mouseToy: `<ellipse cx="11.5" cy="13.5" rx="6.5" ry="4.5" fill="#C4C0CE" stroke="${INK}" stroke-width="1.8"/><circle cx="7.5" cy="9.5" r="2.3" fill="#F0B6C6" stroke="${INK}" stroke-width="1.6"/><path d="M18 13.5c2 0 3 1.5 2 3" fill="none" stroke="${INK}" stroke-width="1.6" stroke-linecap="round"/>`
+      mouseToy: `<ellipse cx="11.5" cy="13.5" rx="6.5" ry="4.5" fill="#C4C0CE" stroke="${INK}" stroke-width="1.8"/><circle cx="7.5" cy="9.5" r="2.3" fill="#F0B6C6" stroke="${INK}" stroke-width="1.6"/><path d="M18 13.5c2 0 3 1.5 2 3" fill="none" stroke="${INK}" stroke-width="1.6" stroke-linecap="round"/>`,
+      flask: `<path d="M9 3.5h6M9.5 3.5v6.5L5.5 17.2A2.5 2.5 0 0 0 7.7 20.5h8.6a2.5 2.5 0 0 0 2.2-3.3L14.5 10V3.5" fill="#E3F4FC" stroke="${INK}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 15h10l1.2 2.4a1.4 1.4 0 0 1-1.3 2H7.1a1.4 1.4 0 0 1-1.3-2L7 15Z" fill="#70BBE8"/>`,
+      undo: `<path d="M7.5 9.5H15a4.5 4.5 0 1 1 0 9H10" fill="none" stroke="${INK}" stroke-width="2.1" stroke-linecap="round"/><path d="M10 6.5L6.5 9.5 10 12.5" fill="none" stroke="${INK}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>`
     };
     const inner = map[name] || map.paw;
     return `<svg viewBox="0 0 24 24" class="${cls}" aria-hidden="true">${inner}</svg>`;
@@ -648,11 +650,13 @@ window.GameSprites = (function () {
     </svg>`;
   }
 
-  // Subtle, refined hand-drawn X-mark (smaller & calmer for Nonogram clarity!)
+  // Clean, crisp Meowdoku white X-mark (just like reference Image 1!)
   function renderXMarkSVG() {
     return `<svg viewBox="0 0 48 48" class="tile-x-svg" aria-hidden="true">
-      <path d="M14 14 L34 34" stroke="#B56A74" stroke-width="4.4" stroke-linecap="round" fill="none"/>
-      <path d="M34 14 L14 34" stroke="#B56A74" stroke-width="4.4" stroke-linecap="round" fill="none"/>
+      <path d="M13 13 L35 35" stroke="rgba(62,39,26,0.22)" stroke-width="7.2" stroke-linecap="round" fill="none"/>
+      <path d="M35 13 L13 35" stroke="rgba(62,39,26,0.22)" stroke-width="7.2" stroke-linecap="round" fill="none"/>
+      <path d="M13 13 L35 35" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" fill="none"/>
+      <path d="M35 13 L13 35" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" fill="none"/>
     </svg>`;
   }
 

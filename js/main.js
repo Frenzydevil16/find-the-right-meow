@@ -46,6 +46,65 @@ window.GameMain = (function () {
       window.GamePuzzle.startLevel(selectedDiffId);
     });
 
+    // Game Modes / Minigame Menu button
+    document.getElementById('btn-menu-modes').addEventListener('click', () => {
+      window.GameAudio.unlockAudio();
+      window.GameAudio.playClick();
+      renderModesStats();
+      showScreen('modes');
+    });
+
+    document.getElementById('btn-mode-launch-meowdoku').addEventListener('click', () => {
+      window.GameAudio.unlockAudio();
+      window.GameAudio.playClick();
+      showScreen('game');
+      window.GamePuzzle.startLevel(selectedDiffId);
+    });
+
+    document.getElementById('btn-mode-launch-watersort').addEventListener('click', () => {
+      window.GameAudio.unlockAudio();
+      window.GameAudio.playClick();
+      showScreen('watersort');
+      window.GameWaterSort.start();
+    });
+
+    // Water Sort screen controls
+    document.getElementById('btn-ws-back-modes').addEventListener('click', () => {
+      window.GameAudio.playClick();
+      leaveActiveScreen();
+      renderModesStats();
+      showScreen('modes');
+    });
+    document.querySelectorAll('.ws-diff-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        window.GameWaterSort.setDifficulty(btn.dataset.wsDiff);
+      });
+    });
+    document.getElementById('btn-ws-undo').addEventListener('click', () => {
+      window.GameWaterSort.undo();
+    });
+    document.getElementById('btn-ws-reset').addEventListener('click', () => {
+      window.GameWaterSort.resetLevel();
+    });
+    document.getElementById('btn-ws-hint').addEventListener('click', () => {
+      window.GameWaterSort.useHint();
+    });
+    document.getElementById('btn-ws-new').addEventListener('click', () => {
+      window.GameAudio.playClick();
+      window.GameWaterSort.start();
+    });
+    document.getElementById('btn-ws-victory-next').addEventListener('click', () => {
+      window.GameAudio.playClick();
+      window.GameWaterSort.nextLevel();
+    });
+    document.getElementById('btn-ws-victory-modes').addEventListener('click', () => {
+      window.GameAudio.playClick();
+      document.getElementById('modal-ws-victory').classList.remove('open');
+      leaveActiveScreen();
+      renderModesStats();
+      showScreen('modes');
+    });
+
     document.getElementById('btn-menu-mycat').addEventListener('click', () => {
       window.GameAudio.playClick();
       showScreen('room');
@@ -282,6 +341,24 @@ window.GameMain = (function () {
     if (currentScreen === 'game') window.GamePuzzle.cleanup();
     if (currentScreen === 'room') window.GameRoom.leave();
     if (currentScreen === 'cafe') window.GameCafe.leave();
+    if (currentScreen === 'watersort' && window.GameWaterSort) window.GameWaterSort.cleanup();
+  }
+
+  function renderModesStats() {
+    const state = window.GameStorage.get();
+    const mdEl = document.getElementById('mode-stat-meowdoku');
+    const wsEl = document.getElementById('mode-stat-watersort');
+    if (mdEl) {
+      mdEl.textContent = `Gelöste Level: ${state.stats.puzzlesSolved || 0} · Leicht Lv.${state.levels.easy || 1}`;
+    }
+    if (wsEl) {
+      const ws = state.waterSort || { completed: 0, levels: { easy: 1 } };
+      wsEl.textContent = `Gelöste Level: ${ws.completed || 0} · Leicht Lv.${(ws.levels && ws.levels.easy) || 1}`;
+    }
+    // Render cute Puma cat icon inside the Meowdoku mini preview cells
+    document.querySelectorAll('.mode-preview-meowdoku .mp-cat').forEach(cell => {
+      cell.innerHTML = window.GameSprites.renderCatSVG(state.activeCat || 'shadow', { mood: 'happy', inTile: true });
+    });
   }
 
   function showScreen(name) {
