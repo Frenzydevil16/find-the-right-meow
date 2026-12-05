@@ -34,6 +34,7 @@ window.GamePuzzle = (function () {
   let primaryPointerId = null;
   let downInfo = null; // { pointerId, startX, startY, startIdx, startR, startC }
   let isDraggingX = false;
+  let dragMode = 'add'; // 'add' (started on empty tile) | 'remove' (started on X-marked tile)
   let isPanning = false;
   let panStart = null; // { x, y, panX, panY }
   let isPinching = false;
@@ -981,10 +982,16 @@ window.GamePuzzle = (function () {
 
     const cell = current.cells[idx];
     if (!cell || cell.foundCat) return;
-    if (cell.markedX && !cell.autoX) return; // Already marked with manual X
 
-    cell.markedX = true;
-    cell.autoX = false;
+    if (dragMode === 'remove') {
+      if (!cell.markedX) return; // Already empty
+      cell.markedX = false;
+      cell.autoX = false;
+    } else {
+      if (cell.markedX && !cell.autoX) return; // Already marked with manual X
+      cell.markedX = true;
+      cell.autoX = false;
+    }
 
     const btn = getTileEl(idx);
     if (btn) {
@@ -994,7 +1001,7 @@ window.GamePuzzle = (function () {
       btn.classList.add('tile-wobble');
     }
 
-    window.GameAudio.playMarkX(true);
+    window.GameAudio.playMarkX(dragMode === 'add');
     window.GameAudio.vibrate(14);
   }
 
@@ -1121,9 +1128,13 @@ window.GamePuzzle = (function () {
         if (enteredNewCell || movedPx >= DRAG_MOVE_PX) {
           isDraggingX = true;
           clearPendingTap(); // Guarantees drag NEVER triggers double-tap!
+          // Determine entire stroke mode from the starting tile:
+          // Started on X-marked tile -> REMOVE X along entire drag!
+          // Started on empty tile    -> SET X along entire drag!
+          const startCell = current.cells[downInfo.startIdx];
+          dragMode = (startCell && startCell.markedX) ? 'remove' : 'add';
           const startBtn = getTileEl(downInfo.startIdx);
           if (startBtn) startBtn.classList.remove('tile-pressed');
-          // Mark starting tile first!
           markTileDuringSwipe(downInfo.startIdx);
           lastDragCell = { r: downInfo.startR, c: downInfo.startC };
         }

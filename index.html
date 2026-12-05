@@ -58,11 +58,15 @@
         <span data-icon="paw" data-icon-class="play-paw-ico"></span>
       </button>
 
-      <!-- 4 Hand-Illustrated Wooden/Pastel Medallion Game Buttons -->
-      <nav class="menu-secondary-nav" aria-label="Spielbereiche">
+      <!-- 5 Hand-Illustrated Wooden/Pastel Medallion Game Buttons -->
+      <nav class="menu-secondary-nav menu-nav-five" aria-label="Spielbereiche">
         <button type="button" id="btn-menu-mycat" class="medallion-btn med-rose">
           <span class="med-icon" data-icon="home" data-icon-class="med-svg"></span>
           <span class="med-label">MY CAT</span>
+        </button>
+        <button type="button" id="btn-menu-cafe" class="medallion-btn med-honey">
+          <span class="med-icon" data-icon="cafe" data-icon-class="med-svg"></span>
+          <span class="med-label">CAT CAFÉ</span>
         </button>
         <button type="button" id="btn-menu-collection" class="medallion-btn med-lavender">
           <span class="med-icon" data-icon="book" data-icon-class="med-svg"></span>
@@ -70,11 +74,11 @@
         </button>
         <button type="button" id="btn-menu-shop" class="medallion-btn med-sky">
           <span class="med-icon" data-icon="shop" data-icon-class="med-svg"></span>
-          <span class="med-label">BOUTIQUE</span>
+          <span class="med-label">SHOP</span>
         </button>
         <button type="button" id="btn-menu-settings" class="medallion-btn med-cream">
           <span class="med-icon" data-icon="gear" data-icon-class="med-svg"></span>
-          <span class="med-label">OPTIONEN</span>
+          <span class="med-label">SETTINGS</span>
         </button>
       </nav>
     </div>
@@ -184,7 +188,10 @@
     <div class="room-shell">
       <header class="subscreen-header">
         <button type="button" class="btn-back btn-compact" data-back-menu>← Menü</button>
-        <h2 id="room-cat-name">Mochi · Orange Tabby</h2>
+        <div class="room-title-stack">
+          <h2 id="room-cat-name">Puma · Lv.1</h2>
+          <span id="room-mood-pill" class="room-mood-pill">Verspielt & glücklich</span>
+        </div>
         <div class="fish-pill pill-compact">
           <span class="fish-badge-icon"></span>
           <span class="fish-count-value">30</span>
@@ -227,13 +234,7 @@
         <div id="room-scene" class="room-scene wall_pastel"></div>
       </div>
 
-      <div id="room-food-tray" class="room-food-tray">
-        <div class="food-tray-header">
-          <span>Futter-Korb</span>
-          <button type="button" id="btn-room-shop-food" class="btn-mini-link">+ Futter kaufen</button>
-        </div>
-        <div id="room-food-list" class="room-food-list"></div>
-      </div>
+      <div id="room-drawer-panel" class="room-food-tray"></div>
 
       <!-- Tactile Hand-Illustrated Care Medallions -->
       <div class="room-care-dock">
@@ -255,11 +256,17 @@
       </div>
 
       <div class="room-quick-links">
-        <button type="button" id="btn-room-wardrobe" class="btn-mini-pill">
-          <span data-icon="ribbon" data-icon-class="tool-ico"></span><span>Accessoires anziehen</span>
+        <button type="button" id="btn-room-activities" class="btn-mini-pill">
+          <span data-icon="star" data-icon-class="tool-ico"></span><span>Tricks & Aufgaben</span>
         </button>
-        <button type="button" id="btn-room-decor" class="btn-mini-pill">
-          <span data-icon="home" data-icon-class="tool-ico"></span><span>Zimmer dekorieren</span>
+        <button type="button" id="btn-room-photos" class="btn-mini-pill">
+          <span data-icon="camera" data-icon-class="tool-ico"></span><span>Fotoalbum</span>
+        </button>
+        <button type="button" id="btn-room-editor" class="btn-mini-pill">
+          <span data-icon="edit" data-icon-class="tool-ico"></span><span>Raum-Editor</span>
+        </button>
+        <button type="button" id="btn-room-wardrobe" class="btn-mini-pill">
+          <span data-icon="ribbon" data-icon-class="tool-ico"></span><span>Accessoires</span>
         </button>
       </div>
     </div>
@@ -314,6 +321,66 @@
       <div id="shop-grid" class="shop-grid boutique-grid"></div>
     </div>
   </section>
+
+  <!-- ======================================================================
+       SCREEN 6: CAT CAFÉ — PLAYABLE MANAGEMENT & SIMULATION GAME
+       ====================================================================== -->
+  <section id="screen-cafe" class="screen screen-cafe">
+    <div class="boutique-awning cafe-awning" aria-hidden="true"></div>
+    <div class="subscreen-shell cafe-shell">
+      <header class="subscreen-header">
+        <button type="button" class="btn-back btn-compact" data-back-menu>← Menü</button>
+        <div class="room-title-stack">
+          <h2>Cat Café</h2>
+          <span id="cafe-day-badge" class="room-mood-pill">Tag 1 · Beliebtheit 10</span>
+        </div>
+        <div class="fish-pill pill-compact cafe-coin-pill" title="Café-Coins (getrennt von Fischen)">
+          <span data-icon="coin" data-icon-class="header-fish-svg"></span>
+          <span id="cafe-coins-val">25</span>
+        </div>
+      </header>
+
+      <div class="cafe-day-bar">
+        <button type="button" id="btn-cafe-open-toggle" class="btn-kawaii btn-cafe-open">Café öffnen (Tag 1)</button>
+        <div class="cafe-timer-pill">
+          <span data-icon="clock" data-icon-class="hud-m-ico"></span>
+          <strong id="cafe-day-timer">Geschlossen</strong>
+        </div>
+      </div>
+
+      <div id="cafe-live-feed" class="puzzle-radar-status">
+        Öffne dein Café, um Gäste willkommen zu heißen!
+      </div>
+
+      <!-- Interactive Café Floor with Tables, Guests & Roaming Cats -->
+      <div id="cafe-floor-stage" class="cafe-floor-stage"></div>
+
+      <!-- Café Management Tabs (Theke · Katzen · Upgrades) -->
+      <div class="shop-tabs cafe-tabs">
+        <button type="button" class="shop-tab-btn cafe-subtab-btn active" data-cafe-tab="counter">
+          <span data-icon="cafe" data-icon-class="tool-ico"></span><span>Theke & Zubereiten</span>
+        </button>
+        <button type="button" class="shop-tab-btn cafe-subtab-btn" data-cafe-tab="cats">
+          <span data-icon="catFace" data-icon-class="tool-ico"></span><span>Café-Katzen</span>
+        </button>
+        <button type="button" class="shop-tab-btn cafe-subtab-btn" data-cafe-tab="upgrades">
+          <span data-icon="star" data-icon-class="tool-ico"></span><span>Ausbau & Rezepte</span>
+        </button>
+      </div>
+
+      <div id="cafe-subtab-body" class="cafe-subtab-body"></div>
+    </div>
+  </section>
+
+  <!-- Café End-of-Day Summary Modal -->
+  <div id="modal-cafe-summary" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="victory-ribbon">TAGESÜBERSICHT</div>
+      <h2 id="cafe-sum-title">Tag 1 abgeschlossen!</h2>
+      <div id="cafe-sum-body" class="reward-breakdown"></div>
+      <button type="button" id="btn-cafe-sum-ok" class="btn-kawaii btn-wood-play">Weiter ins Café</button>
+    </div>
+  </div>
 
   <!-- ======================================================================
        MODALS
@@ -381,7 +448,7 @@
         <li><strong>1. Eine Katze pro Farbe:</strong> In jedem farbigen Gebiet versteckt sich genau <strong>eine Katze</strong>.</li>
         <li><strong>2. Eine Katze pro Reihe & Spalte:</strong> In jeder Reihe und Spalte darf genau <strong>eine Katze</strong> sitzen.</li>
         <li><strong>3. Keine Berührung:</strong> Zwei Katzen dürfen sich <strong>niemals berühren</strong> – auch nicht diagonal!</li>
-        <li><strong>Finger-Wischen (Swipe):</strong> Ziehe deinen Finger über beliebige Kästchen (horizontal, vertikal oder diagonal), um sofort mehrere <strong>X</strong>-Markierungen zu setzen!</li>
+        <li><strong>Finger-Wischen (Swipe):</strong> Ziehe auf einem <strong>leeren Feld</strong> los, um mehrere <strong>X</strong> zu setzen – ziehe auf einem <strong>X-Feld</strong> los, um mehrere X wieder zu entfernen!</li>
         <li><strong>Katze aufdecken:</strong> <strong>Doppeltippe</strong> auf ein Kästchen (oder schalte unten auf <em>1× = Katze</em>).</li>
         <li><strong>Zoom & Vollbild:</strong> Vergrößere das Spielfeld mit <strong>2 Fingern (Pinch-Zoom)</strong> oder über <strong>− / +</strong>, verschiebe es über <strong>Schieben</strong> und nutze oben rechts den Vollbild-Button!</li>
       </ul>
@@ -397,6 +464,7 @@
   <script src="js/puzzle.js"></script>
   <script src="js/room.js"></script>
   <script src="js/shop.js"></script>
+  <script src="js/cafe.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

@@ -1,34 +1,42 @@
 /* ==========================================================================
-   FIND THE RIGHT MEOW — Persistent Save System & Cat Need Simulation
+   FIND THE RIGHT MEOW — Unified Persistent Save System
+   Cleanly extends existing save (`findTheRightMeow_save_v1`) with ZERO data loss:
+   • Puma + Mochi unlocked · Cat XP/Level · Toys · Photo Gallery · Daily Care Quests
+   • Custom Room Furniture Positions · Complete Cat Café Simulation State & Coins
    ========================================================================== */
 
 window.GameStorage = (function () {
   const SAVE_KEY = 'findTheRightMeow_save_v1';
 
+  function todayStr() {
+    const d = new Date();
+    return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+  }
+
   function createDefaultState() {
     return {
-      fish: 30, // Starter fish so players can immediately explore Shop & feed their cat!
+      fish: 30,
       totalFishEarned: 30,
-      unlockedCats: ['mochi'],
-      activeCat: 'mochi',
-      // Stackable food inventory (starter snacks included!)
+      unlockedCats: ['mochi', 'shadow'], // Mochi & Puma both immediately playable!
+      activeCat: 'shadow', // Puma front & center!
+      catLevel: 1,
+      catXp: 0,
       foodInventory: {
         fish: 2,
         milk: 2,
-        cookies: 2,
+        cookies: 3,
         meat: 0,
         premium: 0
       },
-      // Owned accessories (IDs)
+      ownedToys: ['ball'],
+      activeToy: 'ball',
       ownedAccessories: [],
-      // Currently equipped accessories per slot (global active look)
       equippedAccessories: {
         head: null,
         face: null,
         neck: null,
         back: null
       },
-      // Owned room decor items
       ownedDecor: ['wall_pastel', 'rug_pink', 'bed_classic', 'tree_wood', 'decor_basic'],
       equippedDecor: {
         wallpaper: 'wall_pastel',
@@ -37,7 +45,14 @@ window.GameStorage = (function () {
         cattree: 'tree_wood',
         decor: 'decor_basic'
       },
-      // Virtual Pet Needs (0..100)
+      // Custom movable room furniture X% positions
+      roomLayout: {
+        cattree: 4,
+        bed: 69,
+        bowl: 8,
+        water: 24,
+        toy: 74
+      },
       needs: {
         hunger: 82,
         energy: 86,
@@ -46,7 +61,37 @@ window.GameStorage = (function () {
         lastUpdated: Date.now()
       },
       isSleeping: false,
-      // Unlimited level progression per difficulty + records
+      // Photo album (saved Polaroid snapshots of Puma & friends!)
+      photoGallery: [],
+      // Daily Care Tasks (reset automatically each calendar day)
+      dailyCare: {
+        date: todayStr(),
+        feed: 0,
+        play: 0,
+        pet: 0,
+        claimedFeed: false,
+        claimedPlay: false,
+        claimedPet: false
+      },
+      // Cat Café Management State (separate Café-Coins currency!)
+      cafe: {
+        coins: 25,
+        totalCoinsEarned: 25,
+        day: 1,
+        popularity: 10,
+        totalServed: 0,
+        assignedCats: ['shadow', 'mochi'],
+        unlockedDrinks: ['coffee', 'cappuccino', 'tea'],
+        unlockedFoods: ['muffin', 'cookie', 'donut'],
+        upgrades: {
+          tables: 2,
+          kitchen: 1,
+          catSlots: 2,
+          playArea: false,
+          decor: false
+        },
+        purchasedUpgrades: []
+      },
       levels: {
         easy: 1,
         medium: 1,
@@ -60,9 +105,9 @@ window.GameStorage = (function () {
         bestTime: { easy: null, medium: null, hard: null },
         bestMoves: { easy: null, medium: null, hard: null },
         petsGiven: 0,
-        mealsFed: 0
+        mealsFed: 0,
+        tricksDone: 0
       },
-      // Audio & Haptics settings
       settings: {
         sfxEnabled: true,
         sfxVolume: 0.75,
@@ -107,9 +152,26 @@ window.GameStorage = (function () {
       console.warn('Could not load save, using defaults:', e);
       state = defaults;
     }
-    // Ensure starter cat & starter decor always owned
+
+    // Ensure Mochi & Puma ('shadow') are always unlocked!
     if (!state.unlockedCats.includes('mochi')) state.unlockedCats.unshift('mochi');
-    if (!state.unlockedCats.includes(state.activeCat)) state.activeCat = state.unlockedCats[0];
+    if (!state.unlockedCats.includes('shadow')) state.unlockedCats.push('shadow');
+    if (!state.unlockedCats.includes(state.activeCat)) state.activeCat = 'shadow';
+
+    // Reset daily care quests if it's a new calendar day
+    if (!state.dailyCare || state.dailyCare.date !== todayStr()) {
+      state.dailyCare = {
+        date: todayStr(),
+        feed: 0, play: 0, pet: 0,
+        claimedFeed: false, claimedPlay: false, claimedPet: false
+      };
+    }
+
+    // Ensure cafe assigned cats are valid unlocked cats
+    if (!Array.isArray(state.cafe.assignedCats) || state.cafe.assignedCats.length === 0) {
+      state.cafe.assignedCats = ['shadow', 'mochi'].slice(0, state.cafe.upgrades.catSlots || 2);
+    }
+
     applyTimeDecay();
     save();
     return state;
@@ -133,33 +195,26 @@ window.GameStorage = (function () {
     return Math.max(0, Math.min(100, Math.round(v * 10) / 10));
   }
 
-  // Gently updates cat needs based on real elapsed time (and sleep regeneration!)
   function applyTimeDecay() {
     if (!state) return;
     const now = Date.now();
     const last = state.needs.lastUpdated || now;
     const elapsedMin = Math.max(0, (now - last) / 60000);
-    if (elapsedMin < 0.05) return; // < 3 seconds, skip noise
+    if (elapsedMin < 0.05) return;
 
-    // Cap offline decay so returning after days feels welcoming, never punishing
     const cappedMin = Math.min(elapsedMin, 180);
-
     if (state.isSleeping) {
       state.needs.energy = clampNeed(state.needs.energy + cappedMin * 4.5);
       state.needs.hunger = clampNeed(state.needs.hunger - cappedMin * 0.25);
       state.needs.happiness = clampNeed(state.needs.happiness + cappedMin * 0.2);
       state.needs.cleanliness = clampNeed(state.needs.cleanliness - cappedMin * 0.12);
-      if (state.needs.energy >= 100) {
-        state.isSleeping = false;
-      }
+      if (state.needs.energy >= 100) state.isSleeping = false;
     } else {
-      // Very gentle real-time tick (approx -0.45 hunger/min, -0.35 energy/min, -0.3 happiness/min, -0.2 cleanliness/min)
       state.needs.hunger = clampNeed(state.needs.hunger - cappedMin * 0.45);
       state.needs.energy = clampNeed(state.needs.energy - cappedMin * 0.35);
       state.needs.happiness = clampNeed(state.needs.happiness - cappedMin * 0.30);
       state.needs.cleanliness = clampNeed(state.needs.cleanliness - cappedMin * 0.20);
     }
-
     state.needs.lastUpdated = now;
   }
 
@@ -179,6 +234,36 @@ window.GameStorage = (function () {
     return true;
   }
 
+  function addCafeCoins(amount) {
+    const s = get();
+    s.cafe.coins = Math.max(0, s.cafe.coins + amount);
+    if (amount > 0) s.cafe.totalCoinsEarned += amount;
+    save();
+    return s.cafe.coins;
+  }
+
+  function spendCafeCoins(amount) {
+    const s = get();
+    if (s.cafe.coins < amount) return false;
+    s.cafe.coins -= amount;
+    save();
+    return true;
+  }
+
+  function addCatXp(amount) {
+    const s = get();
+    s.catXp += amount;
+    const needed = s.catLevel * 50;
+    let leveledUp = false;
+    while (s.catXp >= s.catLevel * 50) {
+      s.catXp -= s.catLevel * 50;
+      s.catLevel += 1;
+      leveledUp = true;
+    }
+    save();
+    return { level: s.catLevel, xp: s.catXp, needed, leveledUp };
+  }
+
   function resetAll() {
     state = createDefaultState();
     save();
@@ -193,6 +278,9 @@ window.GameStorage = (function () {
     clampNeed,
     addFish,
     spendFish,
+    addCafeCoins,
+    spendCafeCoins,
+    addCatXp,
     resetAll
   };
 })();

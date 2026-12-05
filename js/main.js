@@ -52,6 +52,12 @@ window.GameMain = (function () {
       window.GameRoom.enter();
     });
 
+    document.getElementById('btn-menu-cafe').addEventListener('click', () => {
+      window.GameAudio.playClick();
+      showScreen('cafe');
+      window.GameCafe.enter();
+    });
+
     document.getElementById('btn-menu-collection').addEventListener('click', () => {
       window.GameAudio.playClick();
       window.GameShop.renderCollection();
@@ -156,28 +162,33 @@ window.GameMain = (function () {
     });
 
     // MY CAT Room controls
-    document.getElementById('btn-care-feed').addEventListener('click', () => window.GameRoom.toggleFoodTray());
+    document.getElementById('btn-care-feed').addEventListener('click', () => window.GameRoom.toggleDrawer('food'));
     document.getElementById('btn-care-play').addEventListener('click', () => window.GameRoom.playWithCat());
     document.getElementById('btn-care-sleep').addEventListener('click', () => window.GameRoom.toggleSleep());
     document.getElementById('btn-care-pet').addEventListener('click', () => window.GameRoom.petCat());
     document.getElementById('btn-care-groom').addEventListener('click', () => window.GameRoom.groomCat());
-    document.getElementById('btn-room-shop-food').addEventListener('click', () => {
-      window.GameAudio.playClick();
-      window.GameRoom.leave();
-      showScreen('shop');
-      window.GameShop.openShop('food');
-    });
+    document.getElementById('btn-room-activities').addEventListener('click', () => window.GameRoom.toggleDrawer('activities'));
+    document.getElementById('btn-room-photos').addEventListener('click', () => window.GameRoom.toggleDrawer('photos'));
+    document.getElementById('btn-room-editor').addEventListener('click', () => window.GameRoom.toggleDrawer('editor'));
     document.getElementById('btn-room-wardrobe').addEventListener('click', () => {
       window.GameAudio.playClick();
       window.GameRoom.leave();
       showScreen('shop');
       window.GameShop.openShop('accessories');
     });
-    document.getElementById('btn-room-decor').addEventListener('click', () => {
+
+    // Cat Café controls
+    document.getElementById('btn-cafe-open-toggle').addEventListener('click', () => {
+      const btn = document.getElementById('btn-cafe-open-toggle');
+      if (btn.classList.contains('is-open')) window.GameCafe.closeDayEarly();
+      else window.GameCafe.openDay();
+    });
+    document.querySelectorAll('.cafe-subtab-btn').forEach(btn => {
+      btn.addEventListener('click', () => window.GameCafe.setSubTab(btn.dataset.cafeTab));
+    });
+    document.getElementById('btn-cafe-sum-ok').addEventListener('click', () => {
       window.GameAudio.playClick();
-      window.GameRoom.leave();
-      showScreen('shop');
-      window.GameShop.openShop('decor');
+      document.getElementById('modal-cafe-summary').classList.remove('open');
     });
 
     // Shop tabs
@@ -270,6 +281,7 @@ window.GameMain = (function () {
   function leaveActiveScreen() {
     if (currentScreen === 'game') window.GamePuzzle.cleanup();
     if (currentScreen === 'room') window.GameRoom.leave();
+    if (currentScreen === 'cafe') window.GameCafe.leave();
   }
 
   function showScreen(name) {
@@ -288,7 +300,7 @@ window.GameMain = (function () {
 
   function renderMenuBackdrop() {
     const el = document.getElementById('menu-env-backdrop');
-    if (el) el.innerHTML = window.GameEnvironments.renderBackdrop('spring');
+    if (el) el.innerHTML = window.GameEnvironments.renderBackdrop('title');
   }
 
   function renderMenuCatCast() {

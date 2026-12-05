@@ -75,13 +75,13 @@ window.GAME_DATA = {
       id: 'hard',
       name: 'SCHWER',
       shortName: 'Schwer',
-      subtitle: '16 × 16 · 256 Felder',
-      gridSize: 16,
-      totalTiles: 256,
+      subtitle: '13 × 13 · 169 Felder',
+      gridSize: 13,
+      totalTiles: 169,
       baseReward: 50,
       perfectBonus: 25,
       speedBonus: 15,
-      speedLimitSec: 280,
+      speedLimitSec: 210,
       maxLives: 3,
       starterRevealed: 0,
       badgeColor: '#C49BFF',
@@ -116,17 +116,18 @@ window.GAME_DATA = {
     },
     {
       id: 'shadow',
-      name: 'Shadow',
-      breed: 'Black Cat',
+      name: 'Puma',
+      breed: 'Tiefschwarzer Hauskater',
       rarity: 'Common',
-      price: 30,
-      quote: 'Geheimnisvoll, blitzschnell und unglaublich verschmust.',
+      price: 0,
+      quote: 'Neugierig, verspielt, manchmal frech – und unglaublich verschmust!',
+      personality: 'Neugierig & verspielt',
       animStyle: 'wiggle',
       palette: {
-        body: '#3C3644', secondary: '#524B5C', stripe: '#292430',
-        earInner: '#E89AB0', eye: '#FFD24C', nose: '#FF98AD', blush: '#F48FB1'
+        body: '#1F1C26', secondary: '#343044', stripe: '#131018',
+        earInner: '#C98598', eye: '#F8CB4A', nose: '#E88DA2', blush: '#D97B93'
       },
-      pattern: 'solid'
+      pattern: 'puma'
     },
     {
       id: 'snowball',
@@ -314,5 +315,53 @@ window.GAME_DATA = {
     { id: 'decor_basic',  name: 'Bilderrahmen',       slot: 'decor',     price: 0,  desc: 'Süßes Katzenbild an der Wand.', previewColor: '#F4D4A7' },
     { id: 'decor_lights', name: 'Lichterkette',       slot: 'decor',     price: 40, desc: 'Warm leuchtende Sternenlichter!', previewColor: '#FFE885' },
     { id: 'decor_garden', name: 'Blumen-Paradies',    slot: 'decor',     price: 70, desc: 'Lichterkette + hängende Pflanzen!', previewColor: '#9FE0A8' }
+  ],
+
+  // Interactive toys for MY CAT
+  toys: [
+    { id: 'ball',  name: 'Wollball',       price: 0,  happiness: 16, energyCost: 8,  desc: 'Tippe auf den Boden – deine Katze jagt dem Ball hinterher!' },
+    { id: 'wand',  name: 'Feder-Spielangel', price: 25, happiness: 22, energyCost: 10, desc: 'Wedelt hoch durch die Luft – unwiderstehlich für Puma!' },
+    { id: 'mouse', name: 'Spielzeugmaus',  price: 40, happiness: 26, energyCost: 11, desc: 'Flitzt quer durch den Raum zum Fangen!' }
+  ],
+
+  // Cat Café Drinks (7) & Foods (7)
+  cafeDrinks: [
+    { id: 'coffee',     name: 'Kaffee',           price: 8,  brewMs: 1200, unlockedDefault: true,  color: '#6E452B' },
+    { id: 'cappuccino', name: 'Cappuccino',       price: 11, brewMs: 1400, unlockedDefault: true,  color: '#A97855' },
+    { id: 'tea',        name: 'Kräutertee',       price: 9,  brewMs: 1100, unlockedDefault: true,  color: '#8CB87A' },
+    { id: 'latte',      name: 'Latte Macchiato',  price: 14, brewMs: 1500, unlockedDefault: false, color: '#D6B28E' },
+    { id: 'hotchoco',   name: 'Heiße Schokolade', price: 13, brewMs: 1400, unlockedDefault: false, color: '#5A3422' },
+    { id: 'icedcoffee', name: 'Eiskaffee',        price: 15, brewMs: 1300, unlockedDefault: false, color: '#8F6242' },
+    { id: 'strawberry', name: 'Erdbeermilch',     price: 16, brewMs: 1200, unlockedDefault: false, color: '#F2A3B8' }
+  ],
+
+  cafeFoods: [
+    { id: 'muffin',     name: 'Muffin',          price: 9,  unlockedDefault: true,  color: '#D89E68' },
+    { id: 'cookie',     name: 'Kekse',           price: 7,  unlockedDefault: true,  color: '#E0AE72' },
+    { id: 'donut',      name: 'Donut',           price: 11, unlockedDefault: true,  color: '#F2A5BD' },
+    { id: 'croissant',  name: 'Croissant',       price: 12, unlockedDefault: false, color: '#E8B86A' },
+    { id: 'cheesecake', name: 'Cheesecake',      price: 15, unlockedDefault: false, color: '#F6E09E' },
+    { id: 'strawberrycake', name: 'Erdbeerkuchen', price: 17, unlockedDefault: false, color: '#ED8EA8' },
+    { id: 'waffle',     name: 'Waffeln',         price: 16, unlockedDefault: false, color: '#E2A65C' }
+  ],
+
+  cafeGuestTypes: [
+    { id: 'student',  label: 'Student',        patienceSec: 34, tipMult: 1.0, shirt: '#8EBCE0', hair: '#543828' },
+    { id: 'catlover', label: 'Katzenliebhaber', patienceSec: 42, tipMult: 1.35, shirt: '#EC9FB4', hair: '#7D4E32' },
+    { id: 'child',    label: 'Kind',           patienceSec: 30, tipMult: 1.15, shirt: '#F4CE72', hair: '#B87B44' },
+    { id: 'family',   label: 'Familie',        patienceSec: 38, tipMult: 1.25, shirt: '#99CA96', hair: '#4B3224' },
+    { id: 'regular',  label: 'Stammkunde',     patienceSec: 44, tipMult: 1.5,  shirt: '#C4B3E2', hair: '#3B2820' },
+    { id: 'vip',      label: 'VIP-Gast',       patienceSec: 32, tipMult: 2.1,  shirt: '#E8B454', hair: '#2B2230' }
+  ],
+
+  cafeUpgrades: [
+    { id: 'tables_4',    name: '4 gemütliche Tische',   cost: 45,  desc: 'Erweitert dein Café von 2 auf 4 Gästetische!',       type: 'tables', value: 4 },
+    { id: 'tables_6',    name: '6 Tische + VIP-Ecke',   cost: 110, desc: 'Großer Gastraum mit 6 Tischen & VIP-Gästen!',       type: 'tables', value: 6, req: 'tables_4' },
+    { id: 'kitchen_2',   name: 'Barista-Kaffeemaschine',cost: 55,  desc: 'Doppelt so schnelles Brühen + Latte & Schokolade!', type: 'kitchen', value: 2 },
+    { id: 'kitchen_3',   name: 'Meister-Konditorei',    cost: 125, desc: 'Schaltet alle Getränke & Kuchenrezepte frei!',      type: 'kitchen', value: 3, req: 'kitchen_2' },
+    { id: 'catslots_4',  name: '4 Katzenplätze',        cost: 50,  desc: 'Bis zu 4 Katzen aus deiner Sammlung im Café!',      type: 'catSlots', value: 4 },
+    { id: 'catslots_6',  name: '6 Katzenplätze',        cost: 115, desc: 'Bis zu 6 Katzen dürfen im Café toben!',             type: 'catSlots', value: 6, req: 'catslots_4' },
+    { id: 'play_area',   name: 'Katzen-Spielbereich',   cost: 70,  desc: 'Großer Kletterpark im Café (+25 % Trinkgeld)!',     type: 'playArea', value: true },
+    { id: 'vip_decor',   name: 'Blumen- & Lichterdeko', cost: 85,  desc: 'Pflanzen, Lichterketten & +30 % Café-Beliebtheit!', type: 'decor', value: true }
   ]
 };

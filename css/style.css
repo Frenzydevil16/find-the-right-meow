@@ -1182,3 +1182,169 @@ button.room-furniture:hover { transform: scale(1.05); }
 .setting-row input[type="range"] { width: 125px; accent-color: var(--rose-deep); }
 .settings-extra-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
 .help-list { text-align: left; padding-left: 18px; margin: 0; display: flex; flex-direction: column; gap: 6px; font-size: 0.85rem; }
+
+
+/* ==========================================================================
+   V4 EXPANSION STYLES: 13x13 Hard Grid · SVG Particles · 5-Button Nav
+   MY CAT Water Bowl, Activities, Photo Album, Room Editor · Full Cat Café
+   ========================================================================== */
+.env-p-svg { width: 28px; height: 28px; display: block; }
+
+.menu-nav-five { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.med-honey { background: linear-gradient(180deg, #FAF0C8 0%, #EED082 100%); }
+.menu-nav-five .med-label { font-size: clamp(0.56rem, 2.15vw, 0.72rem); }
+
+/* 13x13 Hard Mode Tile Precision */
+.grid-size-13 .md-tile { border-width: 0.8px; }
+.grid-size-13 .md-tile.rb-t { border-top-width: 2.1px; }
+.grid-size-13 .md-tile.rb-b { border-bottom-width: 2.1px; }
+.grid-size-13 .md-tile.rb-l { border-left-width: 2.1px; }
+.grid-size-13 .md-tile.rb-r { border-right-width: 2.1px; }
+.grid-size-13 .md-cat-sprite { width: 90%; height: 90%; }
+
+/* MY CAT Expanded Room Elements & Animations */
+.room-title-stack { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.room-mood-pill { font-size: 0.7rem; font-weight: 800; color: var(--ink-soft); background: var(--paper-warm); border-radius: 999px; padding: 1px 9px; border: 1.5px solid rgba(62,39,26,0.22); }
+
+.furn-water { bottom: 7%; width: 13%; height: 13%; z-index: 6; }
+.room-cat-sprite.mood-stage-stretching { animation: catStretch 1.4s ease-in-out infinite; }
+.room-cat-sprite.mood-stage-cuddle     { animation: catPurrWiggle 0.45s ease-in-out infinite; }
+.room-cat-sprite.mood-stage-trick_spin { animation: catSpinTrick 0.85s ease-in-out 2; }
+.room-cat-sprite.mood-stage-meowing    { animation: catHop 0.6s ease-in-out 2; }
+@keyframes catStretch   { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.12, 0.88) translateY(4px); } }
+@keyframes catSpinTrick { 0% { transform: rotate(0deg) scale(1); } 50% { transform: rotate(180deg) scale(1.06); } 100% { transform: rotate(360deg) scale(1); } }
+.cat-wave-paw { animation: pawWave 0.35s ease-in-out infinite alternate; transform-origin: 136px 138px; }
+@keyframes pawWave { from { transform: rotate(-20deg); } to { transform: rotate(-48deg) translateY(-5px); } }
+.room-scene.camera-flash::after { content: ''; position: absolute; inset: 0; background: #FFFDF8; opacity: 0.85; z-index: 30; pointer-events: none; }
+
+/* MY CAT Drawers (Activities, Tricks, Toys, Quests, Photos, Room Editor) */
+.drawer-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 0.88rem; }
+.drawer-subhead { font-size: 0.78rem; font-weight: 800; color: var(--ink-soft); margin: 10px 0 6px; }
+.drawer-empty { margin: 8px 0; font-size: 0.84rem; color: var(--ink-soft); text-align: center; }
+
+.activity-btn-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+@media (max-width: 480px) { .activity-btn-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.act-pill {
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  background: var(--white); border: 2.4px solid var(--ink); border-radius: 14px;
+  padding: 7px 6px; font-size: 0.78rem; font-weight: 700; box-shadow: 0 3px 0 var(--ink);
+}
+.act-pill:hover { background: #FBECEF; transform: translateY(-1px); }
+
+.toy-selector-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.toy-card-btn {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  background: var(--white); border: 2.4px solid var(--ink); border-radius: 14px;
+  padding: 7px 4px; font-size: 0.76rem; box-shadow: 0 3px 0 var(--ink);
+}
+.toy-card-btn.active { background: #DFEFFA; border-color: var(--sky-deep); }
+
+.daily-quest-list { display: flex; flex-direction: column; gap: 5px; }
+.quest-row {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  background: var(--white); border: 2px solid rgba(62,39,26,0.25); border-radius: 12px;
+  padding: 6px 10px; font-size: 0.8rem; font-weight: 700;
+}
+.btn-quest-claim { background: linear-gradient(180deg, #F8DF8C, #EAB94C); border: 2px solid var(--ink); border-radius: 999px; padding: 3px 10px; font-size: 0.76rem; font-weight: 800; }
+.quest-done-tag    { font-size: 0.74rem; font-weight: 800; color: var(--sage-deep); background: #E9F6E8; border-radius: 999px; padding: 2px 9px; }
+.quest-pending-tag { font-size: 0.74rem; color: var(--ink-soft); }
+
+.photo-album-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 8px; }
+.polaroid-card { background: var(--white); border: 2.4px solid var(--ink); border-radius: 10px; padding: 5px 5px 7px; box-shadow: 0 3px 0 rgba(62,39,26,0.2); text-align: center; }
+.polaroid-pic { aspect-ratio: 1 / 1; border-radius: 6px; overflow: hidden; border: 1.5px solid rgba(62,39,26,0.2); background: var(--paper); }
+.polaroid-cap { font-size: 0.68rem; font-weight: 800; margin-top: 4px; color: var(--ink-soft); }
+
+.editor-sliders { display: flex; flex-direction: column; gap: 7px; }
+.editor-sliders label { display: flex; justify-content: space-between; align-items: center; font-size: 0.82rem; font-weight: 800; background: var(--white); border: 2px solid rgba(62,39,26,0.22); border-radius: 12px; padding: 6px 10px; }
+.editor-sliders input[type="range"] { width: 55%; accent-color: var(--rose-deep); }
+
+/* ==========================================================================
+   SCREEN 6: PLAYABLE CAT CAFÉ SIMULATION
+   ========================================================================== */
+.screen-cafe { background: var(--paper-grain), linear-gradient(180deg, #F5E6D3 0%, #FAF3E6 55%, #EAD8BE 100%); background-size: 16px 16px, 100% 100%; }
+.cafe-awning { background: repeating-linear-gradient(90deg, #C8894E 0 32px, #FAF3E6 32px 64px); }
+.cafe-shell { max-width: 780px; }
+.cafe-coin-pill { background: linear-gradient(180deg, #FFF8E0 0%, #F5DC93 100%); }
+
+.cafe-day-bar { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.btn-cafe-open { flex: 1; background: linear-gradient(180deg, #C6E6BC 0%, #92C888 100%); padding: 9px 14px; font-size: 0.94rem; }
+.btn-cafe-open.is-open { background: linear-gradient(180deg, #F8CFD9 0%, #E896AC 100%); }
+.cafe-timer-pill { display: inline-flex; align-items: center; gap: 4px; background: var(--white); border: 2.8px solid var(--ink); border-radius: 999px; padding: 7px 14px; font-size: 0.88rem; box-shadow: 0 3px 0 var(--ink); }
+
+.cafe-floor-stage {
+  position: relative; width: 100%; min-height: 255px;
+  background:
+    repeating-linear-gradient(90deg, #EAD2B0 0 58px, #DFC29B 58px 61px);
+  border: 3.8px solid var(--ink); border-radius: 24px; padding: 10px 10px 58px;
+  box-shadow: 0 10px 24px rgba(62, 39, 26, 0.18), inset 0 0 0 3px rgba(255,253,248,0.4);
+  overflow: hidden;
+}
+.cafe-floor-stage.has-decor { box-shadow: 0 0 0 3px #F6DC84, 0 10px 24px rgba(62, 39, 26, 0.22); }
+
+.cafe-window-wall { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.cafe-win { flex: 1; height: 22px; background: linear-gradient(180deg, #B8DEF2, #E6F4FA); border: 2.4px solid var(--ink); border-radius: 8px; }
+.cafe-sign-board { background: linear-gradient(180deg, #E8B577, #C48248); border: 2.6px solid var(--ink); border-radius: 999px; padding: 2px 14px; font-family: var(--font-display); font-weight: 700; font-size: 0.82rem; color: var(--white); }
+.cafe-play-badge { text-align: center; font-size: 0.72rem; font-weight: 800; background: #E9F6E8; border: 2px solid var(--sage-deep); border-radius: 999px; padding: 2px 10px; margin-bottom: 8px; color: #1E5026; }
+
+.cafe-tables-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; position: relative; z-index: 3; }
+.cafe-tables-grid.tables-6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+.cafe-table-slot {
+  background: rgba(255, 253, 248, 0.86); border: 2.8px solid var(--ink); border-radius: 18px;
+  padding: 8px 6px; display: flex; flex-direction: column; align-items: center; gap: 4px;
+  box-shadow: 0 4px 0 rgba(62, 39, 26, 0.22); transition: transform 0.14s ease;
+}
+.cafe-table-slot.occupied:hover { transform: translateY(-2px); background: var(--white); }
+.cafe-table-slot.selected { box-shadow: 0 0 0 3px var(--rose-deep), 0 4px 0 var(--ink); }
+.cafe-table-slot.eating { background: #EBF7EA; }
+.cafe-table-wood { background: linear-gradient(180deg, #DFAA72, #BC7F48); border: 2px solid var(--ink); border-radius: 999px; padding: 2px 10px; font-size: 0.74rem; font-weight: 800; color: var(--white); }
+.table-empty-tag { font-size: 0.72rem; color: var(--ink-soft); }
+
+.guest-avatar { display: flex; flex-direction: column; align-items: center; }
+.guest-head { width: 22px; height: 22px; border-radius: 50%; background: #F7D8BA; border: 2.2px solid var(--ink); box-shadow: inset 0 6px 0 var(--hair, #543828); }
+.guest-body { width: 32px; height: 14px; border-radius: 12px 12px 4px 4px; background: var(--shirt, #8EBCE0); border: 2.2px solid var(--ink); margin-top: -2px; }
+
+.guest-order-bubble { width: 100%; background: var(--white); border: 2px solid var(--ink); border-radius: 10px; padding: 3px 6px; text-align: center; font-size: 0.72rem; font-weight: 800; }
+.order-eating { color: var(--sage-deep); }
+.patience-track { height: 6px; background: var(--paper-deep); border-radius: 999px; overflow: hidden; margin-top: 3px; border: 1px solid var(--ink); }
+.patience-fill { height: 100%; background: linear-gradient(90deg, #8AC488, #F4C752); transition: width 0.4s linear; }
+.patience-fill.low { background: #E35D74; }
+
+.cafe-cats-layer { position: absolute; left: 0; right: 0; bottom: 4px; height: 54px; pointer-events: none; z-index: 5; }
+.cafe-roaming-cat { position: absolute; width: 48px; height: 48px; transform: translateX(-50%); transition: left 1.2s ease-in-out, bottom 1.2s ease-in-out; }
+
+.cafe-subtab-body { width: 100%; background: var(--white); border: 3px solid var(--ink); border-radius: 22px; padding: 12px; box-shadow: 0 4px 0 var(--ink); }
+.cafe-tray-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: var(--paper); border: 2.2px solid var(--ink); border-radius: 14px; padding: 7px 10px; margin-bottom: 10px; flex-wrap: wrap; }
+.tray-slot { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 0.82rem; }
+.tray-chip { background: var(--white); border: 2px solid rgba(62,39,26,0.28); border-radius: 999px; padding: 2px 9px; font-weight: 800; font-size: 0.76rem; }
+.brew-progress-box { margin-bottom: 10px; font-size: 0.78rem; font-weight: 800; display: flex; flex-direction: column; gap: 4px; }
+
+.counter-section { margin-bottom: 10px; }
+.counter-label { display: flex; align-items: center; gap: 5px; font-weight: 800; font-size: 0.82rem; margin-bottom: 6px; }
+.counter-items-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 6px; }
+.counter-item-btn {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  background: var(--paper); border: 2.2px solid var(--ink); border-radius: 13px;
+  padding: 6px 4px; font-size: 0.74rem; font-weight: 800; box-shadow: 0 2.5px 0 var(--ink);
+}
+.counter-item-btn:hover:not(:disabled) { background: #FBECEF; transform: translateY(-1px); }
+.counter-item-btn.locked { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+.item-dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--ink); }
+
+.cafe-panel-note { margin: 0 0 10px; font-size: 0.82rem; color: var(--ink-soft); font-weight: 700; text-align: center; }
+.cafe-cat-assign-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(105px, 1fr)); gap: 8px; }
+.cafe-cat-card {
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  background: var(--paper); border: 2.4px solid var(--ink); border-radius: 16px; padding: 8px 6px;
+}
+.cafe-cat-card.assigned { background: #E9F6E8; border-color: var(--sage-deep); box-shadow: 0 3px 0 var(--sage-deep); }
+.cafe-cat-mini { width: 58px; height: 58px; }
+
+.cafe-upgrades-grid { display: flex; flex-direction: column; gap: 8px; }
+.cafe-upg-card {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  background: var(--paper); border: 2.4px solid var(--ink); border-radius: 16px; padding: 9px 12px;
+}
+.cafe-upg-card.owned { background: #E9F6E8; }
+.upg-info p { margin: 2px 0 0; font-size: 0.76rem; color: var(--ink-soft); }
+.cafe-upg-card .btn-card { width: auto; min-width: 96px; }

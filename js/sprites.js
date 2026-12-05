@@ -47,7 +47,15 @@ window.GameSprites = (function () {
       envWinter: `<path d="M12 4v16M4 12h16M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="#6BA8D9" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="2.2" fill="#E3F4FF" stroke="#6BA8D9" stroke-width="1.5"/>`,
       lock: `<rect x="6" y="10.5" width="12" height="9" rx="2.5" fill="#F0CFA0" stroke="${INK}" stroke-width="1.8"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="${INK}" stroke-width="1.8"/><circle cx="12" cy="14.8" r="1.4" fill="${INK}"/>`,
       ribbon: `<path d="M12 12L5.5 8.5c-.8 2-.8 5 0 7L12 12Zm0 0l6.5-3.5c.8 2 .8 5 0 7L12 12Z" fill="#F294AC" stroke="${INK}" stroke-width="1.7" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.2" fill="#FFD1DC" stroke="${INK}" stroke-width="1.6"/>`,
-      catFace: `<path d="M5.5 11.5L5 5.5l4.2 2.8a7.4 7.4 0 0 1 5.6 0L19 5.5l-.5 6a6.8 6.8 0 0 1-13 0Z" fill="#F6B574" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/><circle cx="9.2" cy="12.2" r="1.1" fill="${INK}"/><circle cx="14.8" cy="12.2" r="1.1" fill="${INK}"/><path d="M10.8 14.3q1.2 1 2.4 0" fill="none" stroke="${INK}" stroke-width="1.4" stroke-linecap="round"/>`
+      catFace: `<path d="M5.5 11.5L5 5.5l4.2 2.8a7.4 7.4 0 0 1 5.6 0L19 5.5l-.5 6a6.8 6.8 0 0 1-13 0Z" fill="#F6B574" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/><circle cx="9.2" cy="12.2" r="1.1" fill="${INK}"/><circle cx="14.8" cy="12.2" r="1.1" fill="${INK}"/><path d="M10.8 14.3q1.2 1 2.4 0" fill="none" stroke="${INK}" stroke-width="1.4" stroke-linecap="round"/>`,
+      cafe: `<path d="M5 10h11v6a4.5 4.5 0 0 1-4.5 4.5h-2A4.5 4.5 0 0 1 5 16v-6Z" fill="#FAF3E6" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/><path d="M16 11.5h2a2 2 0 0 1 0 4h-2" fill="none" stroke="${INK}" stroke-width="1.8"/><path d="M8.5 7c0-1.4 1.2-1.8 1.2-3M12 7c0-1.4 1.2-1.8 1.2-3" fill="none" stroke="#C8894E" stroke-width="1.7" stroke-linecap="round"/>`,
+      coin: `<circle cx="12" cy="12" r="8.2" fill="#F4C752" stroke="${INK}" stroke-width="1.9"/><circle cx="12" cy="12" r="5.5" fill="none" stroke="#C98E26" stroke-width="1.3"/><path d="M9.5 12c1.2-2 3.8-2 5 0-1.2 2-3.8 2-5 0Z" fill="#FAF3E6" stroke="${INK}" stroke-width="1.2"/>`,
+      camera: `<rect x="3.5" y="7" width="17" height="12.5" rx="3" fill="#B8D8EE" stroke="${INK}" stroke-width="1.8"/><path d="M8.2 7l1.3-2.5h5L15.8 7" fill="#FAF3E6" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="13.2" r="3.4" fill="#FAF3E6" stroke="${INK}" stroke-width="1.8"/><circle cx="12" cy="13.2" r="1.5" fill="#5D8EB5"/>`,
+      treat: `<path d="M5 12c2.5-3.8 8-3.8 10.5 0-2.5 3.8-8 3.8-10.5 0Z" fill="#E8B06E" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/><polygon points="15,12 20,8.5 19.5,15.5" fill="#D49552" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/><circle cx="8.5" cy="11.5" r="1.1" fill="${INK}"/>`,
+      edit: `<path d="M4.5 19.5l3.6-.8L18.4 8.4a1.8 1.8 0 0 0-2.6-2.6L5.5 16.1l-1 3.4Z" fill="#F4C752" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/><path d="M14.2 7.2l2.6 2.6" stroke="${INK}" stroke-width="1.7"/>`,
+      cake: `<path d="M4.5 13h15v6.5a1.5 1.5 0 0 1-1.5 1.5H6a1.5 1.5 0 0 1-1.5-1.5V13Z" fill="#F6DFA4" stroke="${INK}" stroke-width="1.8"/><path d="M4.5 13c0-2.5 3-4.5 7.5-4.5s7.5 2 7.5 4.5H4.5Z" fill="#F2A5BD" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="7.2" r="2.2" fill="#E35D74" stroke="${INK}" stroke-width="1.5"/>`,
+      wand: `<path d="M4.5 19.5L15 9" stroke="#B87942" stroke-width="2.4" stroke-linecap="round"/><path d="M15 9c2.5-3.5 5.5-4.5 5.5-1.5S17.5 11.5 15 9Z" fill="#F29CB4" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/>`,
+      mouseToy: `<ellipse cx="11.5" cy="13.5" rx="6.5" ry="4.5" fill="#C4C0CE" stroke="${INK}" stroke-width="1.8"/><circle cx="7.5" cy="9.5" r="2.3" fill="#F0B6C6" stroke="${INK}" stroke-width="1.6"/><path d="M18 13.5c2 0 3 1.5 2 3" fill="none" stroke="${INK}" stroke-width="1.6" stroke-linecap="round"/>`
     };
     const inner = map[name] || map.paw;
     return `<svg viewBox="0 0 24 24" class="${cls}" aria-hidden="true">${inner}</svg>`;
@@ -219,7 +227,7 @@ window.GameSprites = (function () {
         <path d="M65 96 Q75 103 85 96" fill="none" stroke="${INK}" stroke-width="3.8" stroke-linecap="round"/>
         <path d="M115 96 Q125 103 135 96" fill="none" stroke="${INK}" stroke-width="3.8" stroke-linecap="round"/>`;
     }
-    if (mood === 'happy' || mood === 'purr' || mood === 'victory' || mood === 'playing') {
+    if (mood === 'happy' || mood === 'purr' || mood === 'victory' || mood === 'playing' || mood === 'cuddle' || mood === 'stretching') {
       // Even happy eyes vary subtly by character!
       if (cat.id === 'siam' || cat.id === 'snowball') {
         return `
@@ -338,7 +346,12 @@ window.GameSprites = (function () {
     if (mood === 'sleeping') {
       return `<path d="M95 108 Q100 112 105 108" fill="none" stroke="${INK}" stroke-width="2.8" stroke-linecap="round"/>`;
     }
-    if (mood === 'happy' || mood === 'victory' || mood === 'playing' || cat.id === 'patches') {
+    if (mood === 'meowing') {
+      return `
+        <path d="M91 105 Q95.5 110 100 106 Q104.5 110 109 105" fill="none" stroke="${INK}" stroke-width="2.8" stroke-linecap="round"/>
+        <ellipse cx="100" cy="112" rx="6.2" ry="7.2" fill="#EC7A96" stroke="${INK}" stroke-width="2.4"/>`;
+    }
+    if (mood === 'happy' || mood === 'victory' || mood === 'playing' || mood === 'cuddle' || mood === 'trick_paw' || mood === 'trick_spin' || cat.id === 'patches') {
       // Patches has a signature cute pink blep tongue even in idle!
       return `
         <path d="M91 106 Q95.5 112 100 107 Q104.5 112 109 106" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>
@@ -408,7 +421,16 @@ window.GameSprites = (function () {
 
     // Breed-specific markings & character motifs
     let markingsSVG = '';
-    if (cat.pattern === 'tabby' || cat.pattern === 'mainecoon' || cat.pattern === 'fold') {
+    if (cat.pattern === 'puma') {
+      // PUMA: Deep velvety jet-black fur with subtle midnight-indigo sheen, soft fur tufts & expressive muzzle!
+      markingsSVG = `
+        <path d="M68 62 Q100 52 132 62" fill="none" stroke="#46405C" stroke-width="4.2" stroke-linecap="round" opacity="0.65"/>
+        <path d="M62 74 Q74 68 84 72 M138 74 Q126 68 116 72" fill="none" stroke="#3F3952" stroke-width="3" stroke-linecap="round" opacity="0.72"/>
+        <!-- Soft chest & cheek fur texture strokes so Puma is rich, never a flat black blob! -->
+        <path d="M51 94 L59 95 M52 103 L60 102 M149 94 L141 95 M148 103 L140 102" stroke="#4A4361" stroke-width="2.6" stroke-linecap="round"/>
+        <ellipse cx="100" cy="110" rx="20" ry="12" fill="#2E293C" opacity="0.88"/>
+        <path d="M90 144 Q100 151 110 144 M93 154 Q100 159 107 154" fill="none" stroke="#47415C" stroke-width="2.6" stroke-linecap="round" opacity="0.65"/>`;
+    } else if (cat.pattern === 'tabby' || cat.pattern === 'mainecoon' || cat.pattern === 'fold') {
       markingsSVG = `
         <path d="M94 56 L92 67 M100 55 L100 68 M106 56 L108 67" stroke="${p.stripe}" stroke-width="4.2" stroke-linecap="round"/>
         <path d="M54 90 L63 92 M55 100 L64 100 M146 90 L137 92 M145 100 L136 100" stroke="${p.stripe}" stroke-width="3.6" stroke-linecap="round"/>
@@ -468,10 +490,12 @@ window.GameSprites = (function () {
     const pawFill = (cat.pattern === 'tuxedo' || cat.pattern === 'ragdoll' || cat.pattern === 'tabby' || cat.pattern === 'calico') ? p.secondary : bodyFill;
     const bellyFill = cat.pattern === 'solid' ? p.secondary : (cat.pattern === 'siamese' ? '#EFE0CA' : p.secondary);
 
-    // Grooming paw raised gently near cheek!
+    // Grooming paw raised gently near cheek, or Trick Paw wave!
     const groomingPaw = mood === 'grooming'
       ? `<ellipse cx="82" cy="118" rx="11" ry="8" transform="rotate(-25 82 118)" fill="${pawFill}" stroke="${INK}" stroke-width="3.4" class="cat-groom-paw"/>`
-      : '';
+      : (mood === 'trick_paw'
+        ? `<ellipse cx="136" cy="138" rx="12" ry="8.5" transform="rotate(-32 136 138)" fill="${pawFill}" stroke="${INK}" stroke-width="3.4" class="cat-wave-paw"/>`
+        : '');
 
     const moodClass = `cat-svg cat-mood-${mood} cat-anim-${cat.animStyle || 'bounce'}`;
     const viewBox = options.inTile ? '14 18 172 174' : '0 0 200 200';
